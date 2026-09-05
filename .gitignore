@@ -216,3 +216,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Frontend (React)
+node_modules/
+build/
+dist/
+.env.local
+
+# Editor
+.vscode/
+.idea/
+
+# Sistema
+.DS_Store
