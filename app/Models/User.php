@@ -49,4 +49,9 @@ class User extends Authenticatable implements PasskeyUser
             /* @end-chisel-2fa */
         ];
     }
+
+    public function perfil()
+{
+    return $this->hasOne(Perfil::class);
+}
 }
