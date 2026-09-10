@@ -6,7 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class TipoEquipo extends Model
 {
-    protected $fillable = ['nombre'];
+      protected $table = 'tipos_equipo';
+    protected $fillable = ['nombre', 'complejidad'];
 
     public function maquinas()
     {

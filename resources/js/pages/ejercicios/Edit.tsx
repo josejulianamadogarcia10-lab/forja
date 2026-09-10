@@ -1,0 +1,142 @@
+import { Head, useForm } from '@inertiajs/react';
+import { FormEventHandler } from 'react';
+
+interface Opcion {
+    id: number;
+    nombre: string;
+}
+
+interface TipoEquipoOpcion extends Opcion {
+    complejidad: string;
+}
+
+interface MusculoOpcion extends Opcion {
+    tamano: string;
+}
+
+interface Ejercicio {
+    id: number;
+    nombre: string;
+    grupo_muscular: string;
+    patron_movimiento_id: number;
+    tipo_equipo_id: number;
+    musculo_principal_id: number;
+}
+
+interface Props {
+    ejercicio: Ejercicio;
+    patronesMovimiento: Opcion[];
+    tiposEquipo: TipoEquipoOpcion[];
+    musculos: MusculoOpcion[];
+}
+
+export default function Edit({ ejercicio, patronesMovimiento, tiposEquipo, musculos }: Props) {
+    const { data, setData, put, processing, errors } = useForm({
+        nombre: ejercicio.nombre,
+        grupo_muscular: ejercicio.grupo_muscular,
+        patron_movimiento_id: String(ejercicio.patron_movimiento_id),
+        tipo_equipo_id: String(ejercicio.tipo_equipo_id),
+        musculo_principal_id: String(ejercicio.musculo_principal_id),
+    });
+
+    const submit: FormEventHandler = (e) => {
+        e.preventDefault();
+        put(`/ejercicios/${ejercicio.id}`);
+    };
+
+    const tamanoPreview = musculos.find((m) => m.id === Number(data.musculo_principal_id))?.tamano ?? '';
+    const complejidadPreview = tiposEquipo.find((t) => t.id === Number(data.tipo_equipo_id))?.complejidad ?? '';
+
+    return (
+        <>
+            <Head title="Editar ejercicio" />
+            <div className="p-6 max-w-xl">
+                <h1 className="text-2xl font-bold mb-4">Editar ejercicio</h1>
+
+                <form onSubmit={submit} className="space-y-4">
+                    <div>
+                        <label className="block mb-1">Nombre</label>
+                        <input
+                            type="text"
+                            value={data.nombre}
+                            onChange={(e) => setData('nombre', e.target.value)}
+                            className="border rounded w-full p-2"
+                        />
+                        {errors.nombre && <p className="text-red-600 text-sm">{errors.nombre}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block mb-1">Grupo muscular</label>
+                        <input
+                            type="text"
+                            value={data.grupo_muscular}
+                            onChange={(e) => setData('grupo_muscular', e.target.value)}
+                            className="border rounded w-full p-2"
+                        />
+                        {errors.grupo_muscular && <p className="text-red-600 text-sm">{errors.grupo_muscular}</p>}
+                    </div>
+
+                    <div>
+                        <label className="block mb-1">Patrón de movimiento</label>
+                        <select
+                            value={data.patron_movimiento_id}
+                            onChange={(e) => setData('patron_movimiento_id', e.target.value)}
+                            className="border rounded w-full p-2"
+                        >
+                            <option value="">Seleccionar...</option>
+                            {patronesMovimiento.map((p) => (
+                                <option key={p.id} value={p.id}>{p.nombre}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="block mb-1">Equipo</label>
+                        <select
+                            value={data.tipo_equipo_id}
+                            onChange={(e) => setData('tipo_equipo_id', e.target.value)}
+                            className="border rounded w-full p-2"
+                        >
+                            <option value="">Seleccionar...</option>
+                            {tiposEquipo.map((t) => (
+                                <option key={t.id} value={t.id}>{t.nombre}</option>
+                            ))}
+                        </select>
+                        {complejidadPreview && (
+                            <p className="text-sm text-gray-500 mt-1">
+                                Complejidad autocompletada: <strong>{complejidadPreview}</strong>
+                            </p>
+                        )}
+                    </div>
+
+                    <div>
+                        <label className="block mb-1">Músculo principal</label>
+                        <select
+                            value={data.musculo_principal_id}
+                            onChange={(e) => setData('musculo_principal_id', e.target.value)}
+                            className="border rounded w-full p-2"
+                        >
+                            <option value="">Seleccionar...</option>
+                            {musculos.map((m) => (
+                                <option key={m.id} value={m.id}>{m.nombre}</option>
+                            ))}
+                        </select>
+                        {tamanoPreview && (
+                            <p className="text-sm text-gray-500 mt-1">
+                                Tamaño autocompletado: <strong>{tamanoPreview}</strong>
+                            </p>
+                        )}
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="bg-blue-600 text-white px-4 py-2 rounded"
+                    >
+                        Guardar cambios
+                    </button>
+                </form>
+            </div>
+        </>
+    );
+}
