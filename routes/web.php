@@ -2,13 +2,22 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EjercicioController;
+use App\Http\Controllers\ConfiguracionRutinaController;
+use App\Http\Controllers\RutinaController;
 
 Route::inertia('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {Route::inertia('dashboard', 
-'dashboard')->name('dashboard');
-});
-
+Route::middleware(['auth', 'verified'])->group(function () {Route::inertia('dashboard', 'dashboard')->name('dashboard');});
 Route::resource('ejercicios', EjercicioController::class)->except(['show']);
 
+
+Route::get('/rutina/configurar', [ConfiguracionRutinaController::class, 'create'])->name('rutina.configurar');
+Route::post('/rutina/configurar', [ConfiguracionRutinaController::class, 'store'])->name('rutina.configurar.store');
+
+
+
+Route::post('/rutina/generar', [RutinaController::class, 'generar'])->name('rutina.generar');
+Route::get('/rutina', [RutinaController::class, 'mostrar'])->name('rutina.mostrar');
+
 require __DIR__.'/settings.php';
+

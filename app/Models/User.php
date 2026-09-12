@@ -54,4 +54,12 @@ class User extends Authenticatable implements PasskeyUser
 {
     return $this->hasOne(Perfil::class);
 }
+public function configuracionRutina()
+{
+    return $this->hasOne(ConfiguracionRutina::class);
+}
+public function rutinaActiva()
+{
+    return $this->hasOne(Rutina::class)->where('activa', true);
+}
 }
