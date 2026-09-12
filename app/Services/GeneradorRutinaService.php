@@ -11,17 +11,19 @@ use App\Models\Ejercicio;
 class GeneradorRutinaService
 {
     public function generarRutinaInicial(User $user): Rutina
-    {
-        $config = $user->configuracionRutina;
+{
+    // Desactivar cualquier rutina anterior antes de generar una nueva —
+    // evita que queden dos rutinas activa=true al mismo tiempo.
+    $user->rutinas()->where('activa', true)->update(['activa' => false]);
 
-        // US-06: Principiante siempre arranca en Fase 1 — sin excepción,
-        // sin importar qué objetivo haya elegido.
-        if ($config->nivel_experiencia === 'principiante') {
-            return $this->generarFase1($user, $config->frecuencia_semanal);
-        }
+    $config = $user->configuracionRutina;
 
-        return $this->generarFase2($user, $config->objetivo, $config->frecuencia_semanal);
+    if ($config->nivel_experiencia === 'principiante') {
+        return $this->generarFase1($user, $config->frecuencia_semanal);
     }
+
+    return $this->generarFase2($user, $config->objetivo, $config->frecuencia_semanal);
+}
 
     private function generarFase1(User $user, int $frecuencia): Rutina
     {

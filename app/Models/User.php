@@ -62,4 +62,8 @@ public function rutinaActiva()
 {
     return $this->hasOne(Rutina::class)->where('activa', true);
 }
+public function rutinas()
+{
+    return $this->hasMany(Rutina::class);
+}
 }
