@@ -13,13 +13,37 @@ trait ProfileValidationRules
      *
      * @return array<string, array<int, ValidationRule|array<mixed>|string>>
      */
-    protected function profileRules(?int $userId = null): array
-    {
-        return [
-            'name' => $this->nameRules(),
-            'email' => $this->emailRules($userId),
-        ];
-    }
+   protected function profileRules(?int $userId = null): array
+{
+    return [
+        'name' => $this->nameRules(),
+        'email' => $this->emailRules($userId),
+        'edad' => $this->edadRules(),
+        'sexo' => $this->sexoRules(),
+        'peso' => $this->pesoRules(),
+        'altura' => $this->alturaRules(),
+    ];
+}
+
+protected function edadRules(): array
+{
+    return ['nullable', 'integer', 'min:1', 'max:120'];
+}
+
+protected function sexoRules(): array
+{
+    return ['nullable', 'string', Rule::in(['femenino', 'masculino', 'prefiero_no_decir'])];
+}
+
+protected function pesoRules(): array
+{
+    return ['nullable', 'numeric', 'min:1', 'max:500'];
+}
+
+protected function alturaRules(): array
+{
+    return ['nullable', 'numeric', 'min:1', 'max:300'];
+}
 
     /**
      * Get the validation rules used to validate user names.

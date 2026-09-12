@@ -93,6 +93,61 @@ export default function Profile(
                                 />
                             </div>
 
+
+                            <div className="grid gap-2">
+    <Label htmlFor="edad">Edad</Label>
+    <Input
+        id="edad"
+        type="number"
+        className="mt-1 block w-full"
+        defaultValue={auth.user.perfil?.edad ?? ''}
+        name="edad"
+    />
+    <InputError className="mt-2" message={errors.edad} />
+</div>
+
+<div className="grid gap-2">
+    <Label htmlFor="sexo">Sexo</Label>
+    <select
+        id="sexo"
+        name="sexo"
+        defaultValue={auth.user.perfil?.sexo ?? ''}
+        className="mt-1 block w-full rounded-md border p-2"
+    >
+        <option value="">Seleccionar...</option>
+        <option value="femenino">Femenino</option>
+        <option value="masculino">Masculino</option>
+        <option value="prefiero_no_decir">Prefiero no decir</option>
+    </select>
+    <InputError className="mt-2" message={errors.sexo} />
+</div>
+
+<div className="grid gap-2">
+    <Label htmlFor="peso">Peso (kg)</Label>
+    <Input
+        id="peso"
+        type="number"
+        step="0.1"
+        className="mt-1 block w-full"
+        defaultValue={auth.user.perfil?.peso ?? ''}
+        name="peso"
+    />
+    <InputError className="mt-2" message={errors.peso} />
+</div>
+
+<div className="grid gap-2">
+    <Label htmlFor="altura">Altura (cm)</Label>
+    <Input
+        id="altura"
+        type="number"
+        step="0.1"
+        className="mt-1 block w-full"
+        defaultValue={auth.user.perfil?.altura ?? ''}
+        name="altura"
+    />
+    <InputError className="mt-2" message={errors.altura} />
+</div>
+
                             {/* @chisel-email-verification */}
                             {mustVerifyEmail &&
                                 auth.user.email_verified_at === null && (
