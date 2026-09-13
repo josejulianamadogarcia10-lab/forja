@@ -1,6 +1,14 @@
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import axios from 'axios';
+const LB_A_KG = 0.45359237;
+const KG_A_LB = 2.2046226218;
+
+const redondearSugerencia = (valor: number, unidad: 'kg' | 'lb'): number => {
+    const salto = unidad === 'kg' ? 0.5 : 1; // saltos típicos de disco: 0.5kg o 1lb
+    return Math.round(valor / salto) * salto;
+};
+
 
 interface Ejercicio {
     nombre: string;
@@ -28,6 +36,7 @@ interface Sesion {
 interface Props {
     sesion: Sesion;
     dia: Dia;
+    unidadPreferida: 'kg' | 'lb';
 }
 
 interface SerieInput {
@@ -37,13 +46,18 @@ interface SerieInput {
     guardada: boolean;
 }
 
-export default function Registrar({ sesion, dia }: Props) {
+export default function Registrar({ sesion, dia, unidadPreferida }: Props) {
     // Estado local: por cada ejercicio, un arreglo de series según su número planeado
- const [series, setSeries] = useState<Record<number, SerieInput[]>>(() => {
+const [series, setSeries] = useState<Record<number, SerieInput[]>>(() => {
     const inicial: Record<number, SerieInput[]> = {};
     dia.ejercicios.forEach((er) => {
+        const pesoMostrado = er.peso_actual_kg
+    ? unidadPreferida === 'lb'
+        ? String(redondearSugerencia(er.peso_actual_kg * KG_A_LB, 'lb'))
+        : String(redondearSugerencia(er.peso_actual_kg, 'kg'))
+    : '';
         inicial[er.id] = Array.from({ length: er.series }, () => ({
-            peso_kg: er.peso_actual_kg ? String(er.peso_actual_kg) : '',
+            peso_kg: pesoMostrado,
             reps_reales: '',
             rpe: '',
             guardada: false,
@@ -72,19 +86,22 @@ export default function Registrar({ sesion, dia }: Props) {
     };
 
     const guardarSerie = async (ejercicioRutinaId: number, indice: number) => {
-        const serie = series[ejercicioRutinaId][indice];
+    const serie = series[ejercicioRutinaId][indice];
 
-        if (!serie.peso_kg || !serie.reps_reales || !serie.rpe) {
-            return; // no guarda hasta tener los 3 campos
-        }
+    if (!serie.peso_kg || !serie.reps_reales || !serie.rpe) {
+        return;
+    }
 
-        await axios.post(`/sesion/${sesion.id}/serie`, {
-            ejercicio_rutina_id: ejercicioRutinaId,
-            numero_serie: indice + 1,
-            peso_kg: parseFloat(serie.peso_kg),
-            reps_reales: parseInt(serie.reps_reales),
-            rpe: parseInt(serie.rpe),
-        });
+    const pesoIngresado = parseFloat(serie.peso_kg);
+    const pesoKgCanonico = unidadPreferida === 'lb' ? pesoIngresado * LB_A_KG : pesoIngresado;
+
+    await axios.post(`/sesion/${sesion.id}/serie`, {
+        ejercicio_rutina_id: ejercicioRutinaId,
+        numero_serie: indice + 1,
+        peso_kg: pesoKgCanonico, // siempre exacto en kg, sin redondear
+        reps_reales: parseInt(serie.reps_reales),
+        rpe: parseInt(serie.rpe),
+    });
 
         setSeries((prev) => {
             const copia = { ...prev };
@@ -119,7 +136,7 @@ export default function Registrar({ sesion, dia }: Props) {
 
                             <div className="grid grid-cols-5 gap-2 text-xs text-gray-500 mb-1">
                                 <div>Serie</div>
-                                <div>Peso (kg)</div>
+                             <div>Peso ({unidadPreferida})</div>
                                 <div>Reps sugeridas</div>
                                 <div>Reps reales</div>
                                 <div>RPE</div>

@@ -25,9 +25,12 @@ class SesionController extends Controller
 
 public function mostrar(Sesion $sesion)
 {
+    $sesion->load('user.configuracionRutina');
+
     return Inertia::render('sesion/Registrar', [
         'sesion' => $sesion,
         'dia' => $sesion->diaRutina->load('ejercicios.ejercicio'),
+        'unidadPreferida' => $sesion->user->configuracionRutina->unidad_peso_preferida,
     ]);
 }
 
