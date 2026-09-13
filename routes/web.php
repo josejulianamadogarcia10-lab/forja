@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EjercicioController;
 use App\Http\Controllers\ConfiguracionRutinaController;
 use App\Http\Controllers\RutinaController;
+use App\Http\Controllers\SesionController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -18,6 +19,12 @@ Route::post('/rutina/configurar', [ConfiguracionRutinaController::class, 'store'
 
 Route::post('/rutina/generar', [RutinaController::class, 'generar'])->name('rutina.generar');
 Route::get('/rutina', [RutinaController::class, 'mostrar'])->name('rutina.mostrar');
+
+
+
+Route::post('/sesion/{dia}/crear', [SesionController::class, 'crear'])->name('sesion.crear');
+Route::post('/sesion/{sesion}/serie', [SesionController::class, 'registrarSerie'])->name('sesion.serie');
+Route::post('/sesion/{sesion}/finalizar', [SesionController::class, 'finalizar'])->name('sesion.finalizar');
 
 require __DIR__.'/settings.php';
 

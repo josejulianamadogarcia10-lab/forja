@@ -31,4 +31,8 @@ class EjercicioRutina extends Model
     {
         return $this->belongsTo(Ejercicio::class);
     }
+public function seriesRegistradas()
+{
+    return $this->hasMany(Serie::class);
+}
 }

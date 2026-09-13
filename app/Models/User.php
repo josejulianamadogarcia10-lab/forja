@@ -66,4 +66,8 @@ public function rutinas()
 {
     return $this->hasMany(Rutina::class);
 }
+public function sesiones()
+{
+    return $this->hasMany(Sesion::class);
+}
 }

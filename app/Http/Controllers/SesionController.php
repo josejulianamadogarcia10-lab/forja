@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DiaRutina;
+use App\Models\Sesion;
+use App\Models\Serie;
+use App\Services\ProgresionService;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class SesionController extends Controller
+{
+    public function __construct(private ProgresionService $progresion) {}
+
+    public function crear(Request $request, DiaRutina $dia)
+    {
+        $sesion = Sesion::create([
+            'user_id' => $request->user()->id,
+            'dia_rutina_id' => $dia->id,
+        ]);
+
+        return Inertia::render('sesion/Registrar', [
+            'sesion' => $sesion,
+            'dia' => $dia->load('ejercicios.ejercicio'),
+        ]);
+    }
+
+    public function registrarSerie(Request $request, Sesion $sesion)
+    {
+        $validated = $request->validate([
+            'ejercicio_rutina_id' => 'required|exists:ejercicios_rutina,id',
+            'numero_serie' => 'required|integer|min:1',
+            'peso_kg' => 'nullable|numeric',
+            'reps_reales' => 'nullable|integer',
+            'rpe' => 'nullable|integer|min:1|max:10',
+        ]);
+
+        $completada = $validated['peso_kg'] !== null
+            && $validated['reps_reales'] !== null
+            && $validated['rpe'] !== null;
+
+        Serie::updateOrCreate(
+            [
+                'sesion_id' => $sesion->id,
+                'ejercicio_rutina_id' => $validated['ejercicio_rutina_id'],
+                'numero_serie' => $validated['numero_serie'],
+            ],
+            [
+                'peso_kg' => $validated['peso_kg'],
+                'reps_sugeridas' => 0, // se completa abajo, tomándolo del ejercicio_rutina
+                'reps_reales' => $validated['reps_reales'],
+                'rpe' => $validated['rpe'],
+                'completada' => $completada,
+            ]
+        );
+
+        return back();
+    }
+
+   public function finalizar(Request $request, Sesion $sesion)
+{
+    $sesion->load(['diaRutina.ejercicios.seriesRegistradas' => function ($q) use ($sesion) {
+        $q->where('sesion_id', $sesion->id);
+    }]);
+
+    $totalPlaneadas = 0;
+    $totalCompletadas = 0;
+
+    foreach ($sesion->diaRutina->ejercicios as $ejercicioRutina) {
+        $seriesDeEsteEjercicio = $ejercicioRutina->seriesRegistradas;
+
+        $totalPlaneadas += $ejercicioRutina->series; // columna: número planeado
+        $totalCompletadas += $seriesDeEsteEjercicio->where('completada', true)->count();
+
+        $this->progresion->evaluarEjercicio($ejercicioRutina, $seriesDeEsteEjercicio->all());
+    }
+
+    $cumplimiento = $totalPlaneadas > 0
+        ? round(($totalCompletadas / $totalPlaneadas) * 100, 2)
+        : 0;
+
+    $sesion->update([
+        'cumplimiento' => $cumplimiento,
+        'finalizada_at' => now(),
+    ]);
+
+    return redirect()->route('rutina.mostrar')->with('success', 'Sesión finalizada.');
+}
+}
