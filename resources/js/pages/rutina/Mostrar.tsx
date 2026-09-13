@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 
 interface Ejercicio {
     nombre: string;
@@ -108,7 +108,14 @@ export default function Mostrar({ rutina }: Props) {
                                         ))}
                                     </tbody>
                                 </table>
-                            )}
+                                                      )}
+
+                            <button
+                                onClick={() => router.post(`/sesion/${dia.id}/crear`)}
+                                className="mt-3 bg-green-600 text-white px-4 py-2 rounded text-sm"
+                            >
+                                Comenzar entrenamiento →
+                            </button>
                         </div>
                     ))}
                 </div>

@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\ConfiguracionRutina;
+use App\Services\GeneradorRutinaService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class ConfiguracionRutinaController extends Controller
 {
+    public function __construct(private GeneradorRutinaService $generador) {}
+
     public function create()
     {
         return Inertia::render('rutina/Configurar');
@@ -23,7 +26,6 @@ class ConfiguracionRutinaController extends Controller
             'unidad_peso_preferida' => ['required', Rule::in(['kg', 'lb'])],
         ]);
 
-   
         if ($validated['nivel_experiencia'] === 'principiante' && $validated['objetivo'] === 'fuerza') {
             return back()->withErrors([
                 'objetivo' => 'El objetivo Fuerza no está disponible para nivel Principiante.',
@@ -32,6 +34,9 @@ class ConfiguracionRutinaController extends Controller
 
         $request->user()->configuracionRutina()->updateOrCreate([], $validated);
 
-        return redirect()->route('rutina.configurar')->with('success', 'Configuración guardada.');
+        // Ahora sí: generamos la rutina como parte de esta misma acción.
+        $this->generador->generarRutinaInicial($request->user());
+
+        return redirect()->route('rutina.mostrar')->with('success', 'Rutina generada.');
     }
 }

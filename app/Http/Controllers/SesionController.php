@@ -13,18 +13,23 @@ class SesionController extends Controller
 {
     public function __construct(private ProgresionService $progresion) {}
 
-    public function crear(Request $request, DiaRutina $dia)
-    {
-        $sesion = Sesion::create([
-            'user_id' => $request->user()->id,
-            'dia_rutina_id' => $dia->id,
-        ]);
+   public function crear(Request $request, DiaRutina $dia)
+{
+    $sesion = Sesion::create([
+        'user_id' => $request->user()->id,
+        'dia_rutina_id' => $dia->id,
+    ]);
 
-        return Inertia::render('sesion/Registrar', [
-            'sesion' => $sesion,
-            'dia' => $dia->load('ejercicios.ejercicio'),
-        ]);
-    }
+    return redirect()->route('sesion.mostrar', $sesion);
+}
+
+public function mostrar(Sesion $sesion)
+{
+    return Inertia::render('sesion/Registrar', [
+        'sesion' => $sesion,
+        'dia' => $sesion->diaRutina->load('ejercicios.ejercicio'),
+    ]);
+}
 
     public function registrarSerie(Request $request, Sesion $sesion)
     {

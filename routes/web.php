@@ -26,5 +26,7 @@ Route::post('/sesion/{dia}/crear', [SesionController::class, 'crear'])->name('se
 Route::post('/sesion/{sesion}/serie', [SesionController::class, 'registrarSerie'])->name('sesion.serie');
 Route::post('/sesion/{sesion}/finalizar', [SesionController::class, 'finalizar'])->name('sesion.finalizar');
 
+Route::get('/sesion/{sesion}', [SesionController::class, 'mostrar'])->name('sesion.mostrar');
+
 require __DIR__.'/settings.php';
 

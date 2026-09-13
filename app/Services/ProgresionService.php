@@ -6,10 +6,18 @@ use App\Models\EjercicioRutina;
 
 class ProgresionService
 {
-    public function evaluarEjercicio(EjercicioRutina $ejercicioRutina, array $seriesRegistradas): bool
-    {
-        $avanzo = true;
-
+public function evaluarEjercicio(EjercicioRutina $ejercicioRutina, array $seriesRegistradas): bool
+{
+    // Si es la primera vez que este ejercicio se evalúa, el peso de arranque
+    // es el que el usuario realmente registró, no un piso arbitrario.
+    if ($ejercicioRutina->peso_actual_kg === null && !empty($seriesRegistradas)) {
+        $pesoRegistrado = $seriesRegistradas[array_key_last($seriesRegistradas)]->peso_kg;
+        if ($pesoRegistrado !== null) {
+            $ejercicioRutina->peso_actual_kg = $pesoRegistrado;
+            $ejercicioRutina->save();
+        }
+    }
+  $avanzo = true;
         foreach ($seriesRegistradas as $serie) {
             if (!$serie->completada) {
                 $avanzo = false;
@@ -84,11 +92,11 @@ class ProgresionService
         return $tamano === 'grande' ? 0.05 : 0.025;
     }
 
-    private function incrementarPeso(?float $pesoActual, float $porcentaje): float
-    {
-        $base = $pesoActual ?? 20.0; // sin peso previo registrado — piso conservador
-        return round($base * (1 + $porcentaje), 2);
-    }
+   private function incrementarPeso(?float $pesoActual, float $porcentaje): float
+{
+    $base = $pesoActual ?? 20.0; // respaldo, no debería usarse si el flujo normal funciona
+    return round($base * (1 + $porcentaje), 2);
+}
 
     private function objetivoDelUsuario(EjercicioRutina $ejercicioRutina): string
     {
