@@ -6,18 +6,18 @@ use App\Models\EjercicioRutina;
 
 class ProgresionService
 {
-public function evaluarEjercicio(EjercicioRutina $ejercicioRutina, array $seriesRegistradas): bool
-{
-    // Si es la primera vez que este ejercicio se evalúa, el peso de arranque
-    // es el que el usuario realmente registró, no un piso arbitrario.
-    if ($ejercicioRutina->peso_actual_kg === null && !empty($seriesRegistradas)) {
-        $pesoRegistrado = $seriesRegistradas[array_key_last($seriesRegistradas)]->peso_kg;
-        if ($pesoRegistrado !== null) {
-            $ejercicioRutina->peso_actual_kg = $pesoRegistrado;
-            $ejercicioRutina->save();
+    public function evaluarEjercicio(EjercicioRutina $ejercicioRutina, array $seriesRegistradas): bool
+    {
+        if ($ejercicioRutina->peso_actual_kg === null && !empty($seriesRegistradas)) {
+            $pesoRegistrado = $seriesRegistradas[array_key_last($seriesRegistradas)]->peso_kg;
+            if ($pesoRegistrado !== null) {
+                $ejercicioRutina->peso_actual_kg = $pesoRegistrado;
+                $ejercicioRutina->save();
+            }
         }
-    }
-  $avanzo = true;
+
+        $avanzo = true;
+
         foreach ($seriesRegistradas as $serie) {
             if (!$serie->completada) {
                 $avanzo = false;
@@ -31,26 +31,63 @@ public function evaluarEjercicio(EjercicioRutina $ejercicioRutina, array $series
                 }
             }
         }
-$ejercicioRutina->avanzo_ultima_vez = $avanzo;
 
-// Actualizar racha: si el resultado es igual al tipo de racha actual,
-// suma; si cambió de dirección, reinicia en 1.
-$tipoActual = $avanzo ? 'avanzo' : 'no_avanzo';
+        $ejercicioRutina->avanzo_ultima_vez = $avanzo;
 
-if ($ejercicioRutina->racha_tipo === $tipoActual) {
-    $ejercicioRutina->racha_actual += 1;
-} else {
-    $ejercicioRutina->racha_tipo = $tipoActual;
-    $ejercicioRutina->racha_actual = 1;
-}
+        $tipoActual = $avanzo ? 'avanzo' : 'no_avanzo';
+        if ($ejercicioRutina->racha_tipo === $tipoActual) {
+            $ejercicioRutina->racha_actual += 1;
+        } else {
+            $ejercicioRutina->racha_tipo = $tipoActual;
+            $ejercicioRutina->racha_actual = 1;
+        }
 
-$ejercicioRutina->save();
+        $ejercicioRutina->save();
 
-if ($avanzo) {
-    $this->aplicarProgresion($ejercicioRutina);
-}
+        // La descarga automática se decide PRIMERO — es preventiva y
+        // gana siempre sobre el reinicio de ciclo, aunque ambos
+        // coincidan en el mismo bloque.
+        $seDescargo = $this->incrementarContadorDescarga($ejercicioRutina);
+
+        if ($avanzo && !$seDescargo) {
+            $this->aplicarProgresion($ejercicioRutina);
+        }
+        // Si $seDescargo es true, el reinicio de ciclo (si correspondía)
+        // queda congelado — se resuelve solo en el próximo bloque en que
+        // vuelva a avanzar, sin volumen reducido en el camino.
 
         return $avanzo;
+    }
+
+    private function incrementarContadorDescarga(EjercicioRutina $ejercicioRutina): bool
+    {
+        $ejercicioRutina->bloques_sin_descarga += 1;
+
+        $seDescargo = false;
+
+        if ($ejercicioRutina->bloques_sin_descarga >= 4) {
+            $this->aplicarDescarga($ejercicioRutina);
+            $ejercicioRutina->bloques_sin_descarga = 0;
+            $seDescargo = true;
+        }
+
+        $ejercicioRutina->save();
+
+        return $seDescargo;
+    }
+
+    public function aplicarDescarga(EjercicioRutina $ejercicioRutina): void
+    {
+        $objetivo = $this->objetivoDelUsuario($ejercicioRutina);
+
+        $ejercicioRutina->series = max(1, intdiv($ejercicioRutina->series, 2));
+
+        if ($ejercicioRutina->peso_actual_kg) {
+            $factor = $objetivo === 'fuerza' ? 0.90 : 0.75;
+            $ejercicioRutina->peso_actual_kg = round($ejercicioRutina->peso_actual_kg * $factor, 2);
+        }
+
+        $ejercicioRutina->save();
     }
 
     private function aplicarProgresion(EjercicioRutina $ejercicioRutina): void
@@ -69,12 +106,15 @@ if ($avanzo) {
         $baseReps = $this->baseRepsPorObjetivo($objetivo);
 
         if ($ejercicioRutina->reps_objetivo >= $topeReps) {
-            // Completó el ciclo de reps — reinicia y sube peso
             $ejercicioRutina->reps_objetivo = $baseReps;
-            $ejercicioRutina->peso_actual_kg = $this->incrementarPeso(
-                $ejercicioRutina->peso_actual_kg,
-                $this->porcentajeIncrementoPorTamano($ejercicioRutina)
-            );
+
+            $ejercicioRutina->loadMissing('ejercicio');
+            if ($ejercicioRutina->ejercicio->requiere_peso) {
+                $ejercicioRutina->peso_actual_kg = $this->incrementarPeso(
+                    $ejercicioRutina->peso_actual_kg,
+                    $this->porcentajeIncrementoPorTamano($ejercicioRutina)
+                );
+            }
         } else {
             $ejercicioRutina->reps_objetivo += 1;
         }
@@ -84,7 +124,6 @@ if ($avanzo) {
 
     private function progresionPeso(EjercicioRutina $ejercicioRutina): void
     {
-        // Fuerza: reps fijas, siempre sube peso.
         $ejercicioRutina->peso_actual_kg = $this->incrementarPeso(
             $ejercicioRutina->peso_actual_kg,
             $this->porcentajeIncrementoPorTamano($ejercicioRutina)
@@ -95,19 +134,17 @@ if ($avanzo) {
 
     private function porcentajeIncrementoPorTamano(EjercicioRutina $ejercicioRutina): float
     {
-        // Criterio cerrado en logica-sistema-v19.md: el tamaño del músculo
-        // principal decide el incremento, sin importar músculos secundarios.
         $ejercicioRutina->loadMissing('ejercicio.musculoPrincipal');
         $tamano = $ejercicioRutina->ejercicio->musculoPrincipal->tamano ?? 'pequeno';
 
         return $tamano === 'grande' ? 0.05 : 0.025;
     }
 
-   private function incrementarPeso(?float $pesoActual, float $porcentaje): float
-{
-    $base = $pesoActual ?? 20.0; // respaldo, no debería usarse si el flujo normal funciona
-    return round($base * (1 + $porcentaje), 2);
-}
+    private function incrementarPeso(?float $pesoActual, float $porcentaje): float
+    {
+        $base = $pesoActual ?? 20.0;
+        return round($base * (1 + $porcentaje), 2);
+    }
 
     private function objetivoDelUsuario(EjercicioRutina $ejercicioRutina): string
     {

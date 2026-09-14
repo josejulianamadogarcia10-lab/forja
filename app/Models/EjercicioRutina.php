@@ -16,6 +16,7 @@ class EjercicioRutina extends Model
         'peso_actual_kg',
         'fase_progresion',
         'avanzo_ultima_vez',
+        'bloques_sin_descarga',
     ];
 
     protected $casts = [

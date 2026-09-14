@@ -13,6 +13,7 @@ class Ejercicio extends Model
         'tipo_equipo_id',
         'musculo_principal_id',
         'complejidad',
+        'requiere_peso',
     ];
 
     public function patronMovimiento()

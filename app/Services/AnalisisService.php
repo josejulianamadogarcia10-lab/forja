@@ -4,18 +4,35 @@ namespace App\Services;
 
 use App\Models\EjercicioRutina;
 use App\Models\Recomendacion;
-use App\Models\Sesion;
 
 class AnalisisService
 {
-  public function evaluarEjercicio(EjercicioRutina $ejercicioRutina, int $bloqueActual): void
-{
-    $this->evaluarEstancamiento($ejercicioRutina, $bloqueActual);
-    $this->evaluarProgresionPositiva($ejercicioRutina, $bloqueActual);
-    $this->evaluarFatiga($ejercicioRutina, $bloqueActual);
-    $this->evaluarSobrecarga($ejercicioRutina, $bloqueActual);
-    $this->resolverConflictos($ejercicioRutina);
-}
+    public function __construct(private ProgresionService $progresion) {}
+
+    public function evaluarEjercicio(EjercicioRutina $ejercicioRutina, int $bloqueActual, array $seriesDeSesion): void
+    {
+        $this->evaluarEstancamiento($ejercicioRutina, $bloqueActual);
+        $this->evaluarProgresionPositiva($ejercicioRutina, $bloqueActual);
+
+        $exceso = $this->calcularExceso($seriesDeSesion);
+
+        $this->evaluarFatiga($ejercicioRutina, $bloqueActual, $seriesDeSesion, $exceso);
+        $this->evaluarSobrecarga($ejercicioRutina, $bloqueActual, $exceso);
+        $this->resolverConflictos($ejercicioRutina);
+    }
+
+    private function calcularExceso(array $seriesDeSesion): ?float
+    {
+        $completadas = collect($seriesDeSesion)->where('completada', true);
+        $planificado = $completadas->sum('reps_sugeridas');
+        $real = $completadas->sum('reps_reales');
+
+        if ($planificado <= 0) {
+            return null;
+        }
+
+        return (($real - $planificado) / $planificado) * 100;
+    }
 
     private function evaluarEstancamiento(EjercicioRutina $ejercicioRutina, int $bloqueActual): void
     {
@@ -67,22 +84,17 @@ class AnalisisService
         ]);
     }
 
-    private function evaluarFatiga(EjercicioRutina $ejercicioRutina, int $bloqueActual): void
+    private function evaluarFatiga(EjercicioRutina $ejercicioRutina, int $bloqueActual, array $seriesDeSesion, ?float $exceso): void
     {
-        // PENDIENTE: falta la condición de aplicabilidad por frecuencia
-        // (2-3 días/semana solo se evalúa si hay exceso de volumen —
-        // depende del mismo cálculo que usa Sobrecarga).
+        $frecuencia = $this->frecuenciaDelUsuario($ejercicioRutina);
 
-        $ultimaSesion = $this->ultimaSesionCon($ejercicioRutina);
-
-        if (!$ultimaSesion) {
+        // Condición de aplicabilidad: ≥4 días/semana siempre evalúa;
+        // con 3 días (el mínimo permitido) solo si hubo exceso de volumen.
+        if ($frecuencia < 4 && ($exceso === null || $exceso <= 0)) {
             return;
         }
 
-        $rpePromedio = $ultimaSesion->series()
-            ->where('ejercicio_rutina_id', $ejercicioRutina->id)
-            ->whereNotNull('rpe')
-            ->avg('rpe');
+        $rpePromedio = collect($seriesDeSesion)->whereNotNull('rpe')->avg('rpe');
 
         if ($rpePromedio === null) {
             return;
@@ -103,43 +115,13 @@ class AnalisisService
             'regla' => 'fatiga',
             'estado' => 'pendiente',
             'bloque_generada' => $bloqueActual,
-            'explicacion' => "Tu esfuerzo percibido en la última sesión fue " . round($rpePromedio, 1) . ", por encima del umbral saludable para este objetivo — te sugerimos reducir el volumen 15% en este ejercicio.",
+            'explicacion' => "Tu esfuerzo percibido en esta sesión fue " . round($rpePromedio, 1) . ", por encima del umbral saludable para este objetivo — te sugerimos reducir el volumen 15% en este ejercicio.",
         ]);
     }
 
-    private function evaluarSobrecarga(EjercicioRutina $ejercicioRutina, int $bloqueActual): void
+    private function evaluarSobrecarga(EjercicioRutina $ejercicioRutina, int $bloqueActual, ?float $exceso): void
     {
-        // Simplificación: "sesión más reciente" hace de bloque de comparación.
-        $sesiones = Sesion::whereHas('series', function ($q) use ($ejercicioRutina) {
-            $q->where('ejercicio_rutina_id', $ejercicioRutina->id)->where('completada', true);
-        })
-            ->whereNotNull('finalizada_at')
-            ->orderByDesc('finalizada_at')
-            ->take(2)
-            ->get();
-
-        if ($sesiones->count() < 2) {
-            return;
-        }
-
-        $actual = $sesiones[0];
-        $anterior = $sesiones[1];
-
-        $volumenActual = $this->volumenSesion($actual, $ejercicioRutina);
-        $volumenAnterior = $this->volumenSesion($anterior, $ejercicioRutina);
-
-        if ($volumenAnterior <= 0) {
-            return;
-        }
-
-        // PENDIENTE: el incremento automático real depende de la fase de
-        // progresión de cada objetivo — acá se usa un valor fijo (8%)
-        // en vez del cálculo exacto por objetivo/ejercicio.
-        $incrementoAutomatico = 0.08;
-        $volumenPlanificado = $volumenAnterior * (1 + $incrementoAutomatico);
-        $exceso = (($volumenActual - $volumenPlanificado) / $volumenPlanificado) * 100;
-
-        if ($exceso <= 20) {
+        if ($exceso === null || $exceso <= 20) {
             return;
         }
 
@@ -152,50 +134,31 @@ class AnalisisService
             'regla' => 'sobrecarga',
             'estado' => 'pendiente',
             'bloque_generada' => $bloqueActual,
-            'explicacion' => "Tu volumen real superó en " . round($exceso, 1) . "% lo planificado para este ejercicio — te sugerimos una descarga anticipada, solo en este ejercicio.",
+            'explicacion' => "Tu volumen real superó en " . round($exceso, 1) . "% lo planificado para este ejercicio — activamos una descarga anticipada, solo en este ejercicio.",
         ]);
 
-        // PENDIENTE: falta reiniciar el contador hacia la descarga
-        // automática de bloque 4 — ese contador aún no existe en el sistema.
+        // La descarga anticipada "cuenta como" la del ciclo vigente —
+        // reinicia el contador hacia la próxima descarga automática de bloque 4.
+        $this->progresion->aplicarDescarga($ejercicioRutina);
+        $ejercicioRutina->bloques_sin_descarga = 0;
+        $ejercicioRutina->save();
     }
 
     private function resolverConflictos(EjercicioRutina $ejercicioRutina): void
-{
-    $reglasQueBajan = ['fatiga', 'sobrecarga'];
-    $reglasQueSuben = ['estancamiento', 'progresion_positiva'];
-
-    $pendientes = $ejercicioRutina->recomendaciones()
-        ->where('estado', 'pendiente')
-        ->get();
-
-    $hayAlgunaQueBaja = $pendientes->whereIn('regla', $reglasQueBajan)->isNotEmpty();
-
-    if (!$hayAlgunaQueBaja) {
-        return; // no hay conflicto que resolver
-    }
-
-    // La que pide bajar gana — se cancelan las que piden subir.
-    $pendientes->whereIn('regla', $reglasQueSuben)->each(function ($recomendacion) {
-        $recomendacion->update(['estado' => 'pospuesta']);
-    });
-}
-
-    private function volumenSesion(Sesion $sesion, EjercicioRutina $ejercicioRutina): float
     {
-        return (float) $sesion->series()
-            ->where('ejercicio_rutina_id', $ejercicioRutina->id)
-            ->where('completada', true)
-            ->sum('reps_reales');
-    }
+        $reglasQueBajan = ['fatiga', 'sobrecarga'];
+        $reglasQueSuben = ['estancamiento', 'progresion_positiva'];
 
-    private function ultimaSesionCon(EjercicioRutina $ejercicioRutina): ?Sesion
-    {
-        return Sesion::whereHas('series', function ($q) use ($ejercicioRutina) {
-            $q->where('ejercicio_rutina_id', $ejercicioRutina->id);
-        })
-            ->whereNotNull('finalizada_at')
-            ->orderByDesc('finalizada_at')
-            ->first();
+        $pendientes = $ejercicioRutina->recomendaciones()->where('estado', 'pendiente')->get();
+        $hayAlgunaQueBaja = $pendientes->whereIn('regla', $reglasQueBajan)->isNotEmpty();
+
+        if (!$hayAlgunaQueBaja) {
+            return;
+        }
+
+        $pendientes->whereIn('regla', $reglasQueSuben)->each(function ($recomendacion) {
+            $recomendacion->update(['estado' => 'pospuesta']);
+        });
     }
 
     private function tieneRecomendacionPendiente(EjercicioRutina $ejercicioRutina, string $regla): bool
@@ -243,5 +206,11 @@ class AnalisisService
     {
         $ejercicioRutina->loadMissing('diaRutina.rutina.user.configuracionRutina');
         return $ejercicioRutina->diaRutina->rutina->user->configuracionRutina->objetivo;
+    }
+
+    private function frecuenciaDelUsuario(EjercicioRutina $ejercicioRutina): int
+    {
+        $ejercicioRutina->loadMissing('diaRutina.rutina.user.configuracionRutina');
+        return $ejercicioRutina->diaRutina->rutina->user->configuracionRutina->frecuencia_semanal;
     }
 }
