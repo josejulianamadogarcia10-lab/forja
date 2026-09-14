@@ -31,13 +31,24 @@ public function evaluarEjercicio(EjercicioRutina $ejercicioRutina, array $series
                 }
             }
         }
+$ejercicioRutina->avanzo_ultima_vez = $avanzo;
 
-        $ejercicioRutina->avanzo_ultima_vez = $avanzo;
-        $ejercicioRutina->save();
+// Actualizar racha: si el resultado es igual al tipo de racha actual,
+// suma; si cambió de dirección, reinicia en 1.
+$tipoActual = $avanzo ? 'avanzo' : 'no_avanzo';
 
-        if ($avanzo) {
-            $this->aplicarProgresion($ejercicioRutina);
-        }
+if ($ejercicioRutina->racha_tipo === $tipoActual) {
+    $ejercicioRutina->racha_actual += 1;
+} else {
+    $ejercicioRutina->racha_tipo = $tipoActual;
+    $ejercicioRutina->racha_actual = 1;
+}
+
+$ejercicioRutina->save();
+
+if ($avanzo) {
+    $this->aplicarProgresion($ejercicioRutina);
+}
 
         return $avanzo;
     }

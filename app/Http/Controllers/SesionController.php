@@ -8,10 +8,16 @@ use App\Models\Serie;
 use App\Services\ProgresionService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Services\AnalisisService;
 
 class SesionController extends Controller
 {
-    public function __construct(private ProgresionService $progresion) {}
+    
+public function __construct(
+        private ProgresionService $progresion,
+        private AnalisisService $analisis
+    ) {}
+
 
    public function crear(Request $request, DiaRutina $dia)
 {
@@ -75,14 +81,15 @@ public function mostrar(Sesion $sesion)
     $totalPlaneadas = 0;
     $totalCompletadas = 0;
 
-    foreach ($sesion->diaRutina->ejercicios as $ejercicioRutina) {
-        $seriesDeEsteEjercicio = $ejercicioRutina->seriesRegistradas;
+foreach ($sesion->diaRutina->ejercicios as $ejercicioRutina) {
+    $seriesDeEsteEjercicio = $ejercicioRutina->seriesRegistradas;
 
-        $totalPlaneadas += $ejercicioRutina->series; // columna: número planeado
-        $totalCompletadas += $seriesDeEsteEjercicio->where('completada', true)->count();
+    $totalPlaneadas += $ejercicioRutina->series;
+    $totalCompletadas += $seriesDeEsteEjercicio->where('completada', true)->count();
 
-        $this->progresion->evaluarEjercicio($ejercicioRutina, $seriesDeEsteEjercicio->all());
-    }
+    $this->progresion->evaluarEjercicio($ejercicioRutina, $seriesDeEsteEjercicio->all());
+    $this->analisis->evaluarEjercicio($ejercicioRutina, $sesion->diaRutina->rutina->bloque_actual);
+}
 
     $cumplimiento = $totalPlaneadas > 0
         ? round(($totalCompletadas / $totalPlaneadas) * 100, 2)

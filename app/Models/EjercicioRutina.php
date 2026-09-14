@@ -35,4 +35,8 @@ public function seriesRegistradas()
 {
     return $this->hasMany(Serie::class);
 }
+public function recomendaciones()
+{
+    return $this->hasMany(Recomendacion::class);
+}
 }
