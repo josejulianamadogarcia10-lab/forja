@@ -37,6 +37,11 @@ const mainNavItems: NavItem[] = [
         href: '/ejercicios',
         icon: ListChecks,
     },
+    {
+    title: 'Historial',
+    href: '/historial',
+    icon: ClipboardList, //ícono 
+    },
 ];
 
 const footerNavItems: NavItem[] = [

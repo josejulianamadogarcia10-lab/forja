@@ -9,6 +9,7 @@ use App\Http\Controllers\RecomendacionController;
 use App\Http\Controllers\SustitucionController;
 use App\Http\Controllers\ReubicacionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HistorialController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -41,6 +42,10 @@ Route::post('/ejercicios-rutina/{ejercicioRutina}/sustituir', [SustitucionContro
 
 Route::get('/ejercicios-rutina/{ejercicioRutina}/reubicar', [ReubicacionController::class, 'opciones'])->name('reubicacion.opciones');
 Route::post('/ejercicios-rutina/{ejercicioRutina}/reubicar', [ReubicacionController::class, 'reubicar'])->name('reubicacion.reubicar');
+
+
+Route::get('/historial', [HistorialController::class, 'index'])->name('historial.index');
+
 
 require __DIR__.'/settings.php';
 
