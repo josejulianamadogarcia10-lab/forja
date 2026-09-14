@@ -133,9 +133,13 @@ export default function Mostrar({ rutina }: Props) {
         {er.fase_progresion}
     </span>
 </td>
+
 <td className="py-2">
-    <Link href={`/ejercicios-rutina/${er.id}/sustituir`} className="text-blue-600 text-xs">
+    <Link href={`/ejercicios-rutina/${er.id}/sustituir`} className="text-blue-600 text-xs mr-2">
         Sustituir
+    </Link>
+    <Link href={`/ejercicios-rutina/${er.id}/reubicar`} className="text-purple-600 text-xs">
+        Mover
     </Link>
 </td>
                                                 </tr>
