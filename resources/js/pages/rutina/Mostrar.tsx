@@ -116,6 +116,7 @@ export default function Mostrar({ rutina }: Props) {
                                                 <th className="pb-2">Reps objetivo</th>
                                                 <th className="pb-2">Peso</th>
                                                 <th className="pb-2">Fase</th>
+                                                <th className="pb-2"></th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -127,11 +128,16 @@ export default function Mostrar({ rutina }: Props) {
                                                     <td className="py-2">
                                                         {er.peso_actual_kg ? `${er.peso_actual_kg} kg` : '—'}
                                                     </td>
-                                                    <td className="py-2">
-                                                        <span className="text-xs bg-gray-100 px-2 py-0.5 rounded">
-                                                            {er.fase_progresion}
-                                                        </span>
-                                                    </td>
+                                                   <td className="py-2">
+    <span className="text-xs bg-gray-100 px-2 py-0.5 rounded">
+        {er.fase_progresion}
+    </span>
+</td>
+<td className="py-2">
+    <Link href={`/ejercicios-rutina/${er.id}/sustituir`} className="text-blue-600 text-xs">
+        Sustituir
+    </Link>
+</td>
                                                 </tr>
                                             ))}
                                         </tbody>

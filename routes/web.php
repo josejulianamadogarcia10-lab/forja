@@ -6,6 +6,7 @@ use App\Http\Controllers\ConfiguracionRutinaController;
 use App\Http\Controllers\RutinaController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\RecomendacionController;
+use App\Http\Controllers\SustitucionController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -32,6 +33,12 @@ Route::get('/sesion/{sesion}', [SesionController::class, 'mostrar'])->name('sesi
 
 Route::post('/recomendaciones/{recomendacion}/aplicar', [RecomendacionController::class, 'aplicar'])->name('recomendaciones.aplicar');
 Route::post('/recomendaciones/{recomendacion}/posponer', [RecomendacionController::class, 'posponer'])->name('recomendaciones.posponer');
+
+
+
+Route::get('/ejercicios-rutina/{ejercicioRutina}/sustituir', [SustitucionController::class, 'opciones'])->name('sustitucion.opciones');
+Route::post('/ejercicios-rutina/{ejercicioRutina}/sustituir', [SustitucionController::class, 'sustituir'])->name('sustitucion.sustituir');
+
 
 require __DIR__.'/settings.php';
 
