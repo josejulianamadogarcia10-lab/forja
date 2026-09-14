@@ -47,5 +47,24 @@ Route::post('/ejercicios-rutina/{ejercicioRutina}/reubicar', [ReubicacionControl
 Route::get('/historial', [HistorialController::class, 'index'])->name('historial.index');
 
 
+
+use App\Http\Controllers\Admin\UsuarioController;
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+    Route::get('usuarios/{user}', [UsuarioController::class, 'show'])->name('usuarios.show');
+    Route::post('usuarios/{user}/suspender', [UsuarioController::class, 'suspender'])->name('usuarios.suspender');
+    Route::post('usuarios/{user}/habilitar', [UsuarioController::class, 'habilitar'])->name('usuarios.habilitar');
+});
+
+Route::post('usuarios/{user}/habilitar', [UsuarioController::class, 'habilitar'])->name('usuarios.habilitar');
+
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+    Route::get('usuarios/{user}', [UsuarioController::class, 'show'])->name('usuarios.show');
+    Route::post('usuarios/{user}/suspender', [UsuarioController::class, 'suspender'])->name('usuarios.suspender');
+    Route::post('usuarios/{user}/habilitar', [UsuarioController::class, 'habilitar'])->name('usuarios.habilitar');
+});
+
 require __DIR__.'/settings.php';
 

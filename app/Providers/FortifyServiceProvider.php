@@ -40,13 +40,29 @@ class FortifyServiceProvider extends ServiceProvider
     /**
      * Configure Fortify actions.
      */
-    private function configureActions(): void
-    {
-        Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
-        /* @chisel-registration */
-        Fortify::createUsersUsing(CreateNewUser::class);
-        /* @end-chisel-registration */
-    }
+   private function configureActions(): void
+{
+    Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+    /* @chisel-registration */
+    Fortify::createUsersUsing(CreateNewUser::class);
+    /* @end-chisel-registration */
+
+    Fortify::authenticateUsing(function (Request $request) {
+        $user = \App\Models\User::where('email', $request->email)->first();
+
+        if (!$user || !\Illuminate\Support\Facades\Hash::check($request->password, $user->password)) {
+            return null; // credenciales inválidas — Fortify muestra el error genérico normal
+        }
+
+        if ($user->suspendido) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                Fortify::username() => 'Esta cuenta está suspendida. Contactá al administrador.',
+            ]);
+        }
+
+        return $user;
+    });
+}
 
     /**
      * Configure Fortify views.
