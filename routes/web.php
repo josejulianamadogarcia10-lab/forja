@@ -8,11 +8,13 @@ use App\Http\Controllers\SesionController;
 use App\Http\Controllers\RecomendacionController;
 use App\Http\Controllers\SustitucionController;
 use App\Http\Controllers\ReubicacionController;
+use App\Http\Controllers\DashboardController;
 
 Route::inertia('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {Route::inertia('dashboard', 'dashboard')->name('dashboard');});
-Route::resource('ejercicios', EjercicioController::class)->except(['show']);
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+});Route::resource('ejercicios', EjercicioController::class)->except(['show']);
 
 
 Route::get('/rutina/configurar', [ConfiguracionRutinaController::class, 'create'])->name('rutina.configurar');

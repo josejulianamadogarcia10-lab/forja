@@ -1,25 +1,96 @@
-import { Head } from '@inertiajs/react';
-import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
+import { Head, Link } from '@inertiajs/react';
 import { dashboard } from '@/routes';
 
-export default function Dashboard() {
+interface Metricas {
+    objetivo: string;
+    bloque_actual: number;
+    volumen_total_reps: number;
+    carga_acumulada_kg: number;
+    rpe_promedio: number | null;
+    sesiones_finalizadas: number;
+    cumplimiento_promedio: number | null;
+    racha_actual_maxima: number;
+}
+
+interface Props {
+    metricas: Metricas | null;
+}
+
+const nombreObjetivo: Record<string, string> = {
+    hipertrofia: 'Hipertrofia',
+    fuerza: 'Fuerza',
+    resistencia: 'Resistencia muscular',
+};
+
+export default function Dashboard({ metricas }: Props) {
+    if (!metricas) {
+        return (
+            <>
+                <Head title="Dashboard" />
+                <div className="p-6">
+                    <h1 className="text-2xl font-bold mb-4">Todavía no tenés una rutina activa</h1>
+                    <Link
+                        href="/rutina/configurar"
+                        className="bg-blue-600 text-white px-4 py-2 rounded"
+                    >
+                        Configurar mi rutina →
+                    </Link>
+                </div>
+            </>
+        );
+    }
+
     return (
         <>
             <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="border-sidebar-border/70 dark:border-sidebar-border relative aspect-video overflow-hidden rounded-xl border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="border-sidebar-border/70 dark:border-sidebar-border relative aspect-video overflow-hidden rounded-xl border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="border-sidebar-border/70 dark:border-sidebar-border relative aspect-video overflow-hidden rounded-xl border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
+            <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                    <h1 className="text-2xl font-bold">Tu progreso</h1>
+                    <span className="text-sm bg-gray-100 px-3 py-1 rounded">
+                        {nombreObjetivo[metricas.objetivo]} · Bloque {metricas.bloque_actual}
+                    </span>
                 </div>
-                <div className="border-sidebar-border/70 dark:border-sidebar-border relative min-h-[100vh] flex-1 overflow-hidden rounded-xl border md:min-h-min">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="border rounded-lg p-4">
+                        <div className="text-xs text-gray-500 uppercase">Volumen total</div>
+                        <div className="text-2xl font-bold mt-1">{metricas.volumen_total_reps}</div>
+                        <div className="text-xs text-gray-400">repeticiones</div>
+                    </div>
+
+                    <div className="border rounded-lg p-4">
+                        <div className="text-xs text-gray-500 uppercase">Carga acumulada</div>
+                        <div className="text-2xl font-bold mt-1">{metricas.carga_acumulada_kg}</div>
+                        <div className="text-xs text-gray-400">kg totales</div>
+                    </div>
+
+                    <div className="border rounded-lg p-4">
+                        <div className="text-xs text-gray-500 uppercase">RPE promedio</div>
+                        <div className="text-2xl font-bold mt-1">
+                            {metricas.rpe_promedio ?? '—'}
+                        </div>
+                        <div className="text-xs text-gray-400">esfuerzo percibido</div>
+                    </div>
+
+                    <div className="border rounded-lg p-4">
+                        <div className="text-xs text-gray-500 uppercase">Sesiones</div>
+                        <div className="text-2xl font-bold mt-1">{metricas.sesiones_finalizadas}</div>
+                        <div className="text-xs text-gray-400">finalizadas</div>
+                    </div>
+
+                    <div className="border rounded-lg p-4">
+                        <div className="text-xs text-gray-500 uppercase">Cumplimiento</div>
+                        <div className="text-2xl font-bold mt-1">
+                            {metricas.cumplimiento_promedio ?? '—'}%
+                        </div>
+                        <div className="text-xs text-gray-400">promedio</div>
+                    </div>
+
+                    <div className="border rounded-lg p-4">
+                        <div className="text-xs text-gray-500 uppercase">Mejor racha</div>
+                        <div className="text-2xl font-bold mt-1">{metricas.racha_actual_maxima}</div>
+                        <div className="text-xs text-gray-400">bloques avanzando</div>
+                    </div>
                 </div>
             </div>
         </>
@@ -34,3 +105,4 @@ Dashboard.layout = {
         },
     ],
 };
+
