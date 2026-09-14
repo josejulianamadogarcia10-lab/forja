@@ -74,6 +74,11 @@ public function mostrar(Sesion $sesion)
 
    public function finalizar(Request $request, Sesion $sesion)
 {
+    // Marcar como finalizada ANTES de evaluar las reglas — así Fatiga
+    // y Sobrecarga la ven como "sesión más reciente" durante esta misma
+    // ejecución, no recién en la próxima vez que algo consulte el historial.
+    $sesion->update(['finalizada_at' => now()]);
+
     $sesion->load(['diaRutina.ejercicios.seriesRegistradas' => function ($q) use ($sesion) {
         $q->where('sesion_id', $sesion->id);
     }]);
@@ -81,24 +86,21 @@ public function mostrar(Sesion $sesion)
     $totalPlaneadas = 0;
     $totalCompletadas = 0;
 
-foreach ($sesion->diaRutina->ejercicios as $ejercicioRutina) {
-    $seriesDeEsteEjercicio = $ejercicioRutina->seriesRegistradas;
+    foreach ($sesion->diaRutina->ejercicios as $ejercicioRutina) {
+        $seriesDeEsteEjercicio = $ejercicioRutina->seriesRegistradas;
 
-    $totalPlaneadas += $ejercicioRutina->series;
-    $totalCompletadas += $seriesDeEsteEjercicio->where('completada', true)->count();
+        $totalPlaneadas += $ejercicioRutina->series;
+        $totalCompletadas += $seriesDeEsteEjercicio->where('completada', true)->count();
 
-    $this->progresion->evaluarEjercicio($ejercicioRutina, $seriesDeEsteEjercicio->all());
-    $this->analisis->evaluarEjercicio($ejercicioRutina, $sesion->diaRutina->rutina->bloque_actual);
-}
+        $this->progresion->evaluarEjercicio($ejercicioRutina, $seriesDeEsteEjercicio->all());
+        $this->analisis->evaluarEjercicio($ejercicioRutina, $sesion->diaRutina->rutina->bloque_actual);
+    }
 
     $cumplimiento = $totalPlaneadas > 0
         ? round(($totalCompletadas / $totalPlaneadas) * 100, 2)
         : 0;
 
-    $sesion->update([
-        'cumplimiento' => $cumplimiento,
-        'finalizada_at' => now(),
-    ]);
+    $sesion->update(['cumplimiento' => $cumplimiento]);
 
     return redirect()->route('rutina.mostrar')->with('success', 'Sesión finalizada.');
 }
