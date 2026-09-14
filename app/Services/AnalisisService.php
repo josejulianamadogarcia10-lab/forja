@@ -46,17 +46,20 @@ class AnalisisService
             return;
         }
 
-        if ($this->tieneRecomendacionPendiente($ejercicioRutina, 'estancamiento')) {
+        if ($this->tuvoRecomendacionRecientemente($ejercicioRutina, 'estancamiento', $bloqueActual)) {
             return;
         }
 
         Recomendacion::create([
             'ejercicio_rutina_id' => $ejercicioRutina->id,
             'regla' => 'estancamiento',
-            'estado' => 'pendiente',
+            'estado' => 'aplicada',
             'bloque_generada' => $bloqueActual,
-            'explicacion' => "Llevás {$ejercicioRutina->racha_actual} bloques seguidos sin avanzar en este ejercicio — te sugerimos incrementar manualmente para romper el estancamiento.",
+            'aplicada_hasta_bloque' => $bloqueActual + 1,
+            'explicacion' => "Llevás {$ejercicioRutina->racha_actual} bloques seguidos sin avanzar en este ejercicio — aplicamos un incremento manual para romper el estancamiento.",
         ]);
+
+        $this->progresion->incrementoManual($ejercicioRutina);
     }
 
     private function evaluarProgresionPositiva(EjercicioRutina $ejercicioRutina, int $bloqueActual): void
@@ -71,25 +74,26 @@ class AnalisisService
             return;
         }
 
-        if ($this->tieneRecomendacionPendiente($ejercicioRutina, 'progresion_positiva')) {
+        if ($this->tuvoRecomendacionRecientemente($ejercicioRutina, 'progresion_positiva', $bloqueActual)) {
             return;
         }
 
         Recomendacion::create([
             'ejercicio_rutina_id' => $ejercicioRutina->id,
             'regla' => 'progresion_positiva',
-            'estado' => 'pendiente',
+            'estado' => 'aplicada',
             'bloque_generada' => $bloqueActual,
-            'explicacion' => "Llevás {$ejercicioRutina->racha_actual} bloques seguidos avanzando fácil — te sugerimos un incremento extra, por encima de la progresión normal.",
+            'aplicada_hasta_bloque' => $bloqueActual + 1,
+            'explicacion' => "Llevás {$ejercicioRutina->racha_actual} bloques seguidos avanzando fácil — aplicamos un incremento extra, por encima de la progresión normal.",
         ]);
+
+        $this->progresion->incrementoManual($ejercicioRutina);
     }
 
     private function evaluarFatiga(EjercicioRutina $ejercicioRutina, int $bloqueActual, array $seriesDeSesion, ?float $exceso): void
     {
         $frecuencia = $this->frecuenciaDelUsuario($ejercicioRutina);
 
-        // Condición de aplicabilidad: ≥4 días/semana siempre evalúa;
-        // con 3 días (el mínimo permitido) solo si hubo exceso de volumen.
         if ($frecuencia < 4 && ($exceso === null || $exceso <= 0)) {
             return;
         }
@@ -106,17 +110,20 @@ class AnalisisService
             return;
         }
 
-        if ($this->tieneRecomendacionPendiente($ejercicioRutina, 'fatiga')) {
+        if ($this->tuvoRecomendacionRecientemente($ejercicioRutina, 'fatiga', $bloqueActual)) {
             return;
         }
 
         Recomendacion::create([
             'ejercicio_rutina_id' => $ejercicioRutina->id,
             'regla' => 'fatiga',
-            'estado' => 'pendiente',
+            'estado' => 'aplicada',
             'bloque_generada' => $bloqueActual,
-            'explicacion' => "Tu esfuerzo percibido en esta sesión fue " . round($rpePromedio, 1) . ", por encima del umbral saludable para este objetivo — te sugerimos reducir el volumen 15% en este ejercicio.",
+            'aplicada_hasta_bloque' => $bloqueActual + 1,
+            'explicacion' => "Tu esfuerzo percibido en esta sesión fue " . round($rpePromedio, 1) . ", por encima del umbral saludable para este objetivo — redujimos el volumen 15% en este ejercicio.",
         ]);
+
+        $this->progresion->reducirVolumen($ejercicioRutina, 0.15);
     }
 
     private function evaluarSobrecarga(EjercicioRutina $ejercicioRutina, int $bloqueActual, ?float $exceso): void
@@ -129,19 +136,15 @@ class AnalisisService
             return;
         }
 
+        // Sobrecarga queda PENDIENTE — es la única de las 4 que espera
+        // a que el usuario decida, no se aplica sola.
         Recomendacion::create([
             'ejercicio_rutina_id' => $ejercicioRutina->id,
             'regla' => 'sobrecarga',
             'estado' => 'pendiente',
             'bloque_generada' => $bloqueActual,
-            'explicacion' => "Tu volumen real superó en " . round($exceso, 1) . "% lo planificado para este ejercicio — activamos una descarga anticipada, solo en este ejercicio.",
+            'explicacion' => "Tu volumen real superó en " . round($exceso, 1) . "% lo planificado para este ejercicio — te sugerimos una descarga anticipada, solo en este ejercicio.",
         ]);
-
-        // La descarga anticipada "cuenta como" la del ciclo vigente —
-        // reinicia el contador hacia la próxima descarga automática de bloque 4.
-        $this->progresion->aplicarDescarga($ejercicioRutina);
-        $ejercicioRutina->bloques_sin_descarga = 0;
-        $ejercicioRutina->save();
     }
 
     private function resolverConflictos(EjercicioRutina $ejercicioRutina): void
@@ -149,16 +152,33 @@ class AnalisisService
         $reglasQueBajan = ['fatiga', 'sobrecarga'];
         $reglasQueSuben = ['estancamiento', 'progresion_positiva'];
 
-        $pendientes = $ejercicioRutina->recomendaciones()->where('estado', 'pendiente')->get();
-        $hayAlgunaQueBaja = $pendientes->whereIn('regla', $reglasQueBajan)->isNotEmpty();
+        // Ahora que Fatiga/Estancamiento/ProgresionPositiva se aplican solas,
+        // el conflicto real que puede resolverse acá es solo cuando Sobrecarga
+        // (pendiente) coincide con una que ya se aplicó pidiendo subir en el
+        // mismo momento — se pospone la que pedía subir.
+        $recientes = $ejercicioRutina->recomendaciones()
+            ->whereIn('estado', ['pendiente', 'aplicada'])
+            ->where('bloque_generada', $ejercicioRutina->diaRutina->rutina->bloque_actual)
+            ->get();
+
+        $hayAlgunaQueBaja = $recientes->whereIn('regla', $reglasQueBajan)->isNotEmpty();
 
         if (!$hayAlgunaQueBaja) {
             return;
         }
 
-        $pendientes->whereIn('regla', $reglasQueSuben)->each(function ($recomendacion) {
+        $recientes->whereIn('regla', $reglasQueSuben)->each(function ($recomendacion) {
             $recomendacion->update(['estado' => 'pospuesta']);
         });
+    }
+
+    private function tuvoRecomendacionRecientemente(EjercicioRutina $ejercicioRutina, string $regla, int $bloqueActual): bool
+    {
+        // Evita reaplicar la misma regla automática en el mismo bloque.
+        return $ejercicioRutina->recomendaciones()
+            ->where('regla', $regla)
+            ->where('bloque_generada', $bloqueActual)
+            ->exists();
     }
 
     private function tieneRecomendacionPendiente(EjercicioRutina $ejercicioRutina, string $regla): bool

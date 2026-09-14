@@ -5,6 +5,7 @@ use App\Http\Controllers\EjercicioController;
 use App\Http\Controllers\ConfiguracionRutinaController;
 use App\Http\Controllers\RutinaController;
 use App\Http\Controllers\SesionController;
+use App\Http\Controllers\RecomendacionController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -27,6 +28,10 @@ Route::post('/sesion/{sesion}/serie', [SesionController::class, 'registrarSerie'
 Route::post('/sesion/{sesion}/finalizar', [SesionController::class, 'finalizar'])->name('sesion.finalizar');
 
 Route::get('/sesion/{sesion}', [SesionController::class, 'mostrar'])->name('sesion.mostrar');
+
+
+Route::post('/recomendaciones/{recomendacion}/aplicar', [RecomendacionController::class, 'aplicar'])->name('recomendaciones.aplicar');
+Route::post('/recomendaciones/{recomendacion}/posponer', [RecomendacionController::class, 'posponer'])->name('recomendaciones.posponer');
 
 require __DIR__.'/settings.php';
 

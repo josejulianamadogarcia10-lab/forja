@@ -169,4 +169,24 @@ class ProgresionService
             default => 8,
         };
     }
+
+    public function reducirVolumen(EjercicioRutina $ejercicioRutina, float $porcentaje): void
+{
+    $ejercicioRutina->series = max(1, (int) round($ejercicioRutina->series * (1 - $porcentaje)));
+    $ejercicioRutina->save();
+}
+
+public function incrementoManual(EjercicioRutina $ejercicioRutina): void
+{
+    if ($ejercicioRutina->fase_progresion === 'reps') {
+        $ejercicioRutina->reps_objetivo += 1;
+    } else {
+        $ejercicioRutina->loadMissing('ejercicio.musculoPrincipal');
+        $tamano = $ejercicioRutina->ejercicio->musculoPrincipal->tamano ?? 'pequeno';
+        $porcentaje = $tamano === 'grande' ? 0.05 : 0.025;
+        $ejercicioRutina->peso_actual_kg = round(($ejercicioRutina->peso_actual_kg ?? 20) * (1 + $porcentaje), 2);
+    }
+
+    $ejercicioRutina->save();
+}
 }
