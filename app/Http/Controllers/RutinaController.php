@@ -18,11 +18,16 @@ class RutinaController extends Controller
     }
 
     public function mostrar(Request $request)
-    {
-        $rutina = $request->user()->rutinaActiva()->with('dias.ejercicios.ejercicio')->first();
+{
+    $rutina = $request->user()->rutinaActiva()->with([
+        'dias.ejercicios.ejercicio',
+        'dias.ejercicios.recomendaciones' => function ($q) {
+            $q->whereIn('estado', ['pendiente', 'aplicada'])->latest();
+        },
+    ])->first();
 
-        return Inertia::render('rutina/Mostrar', [
-            'rutina' => $rutina,
-        ]);
-    }
+    return Inertia::render('rutina/Mostrar', [
+        'rutina' => $rutina,
+    ]);
+}
 }

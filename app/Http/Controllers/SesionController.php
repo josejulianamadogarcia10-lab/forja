@@ -62,8 +62,8 @@ public function registrarSerie(Request $request, Sesion $sesion)
             'numero_serie' => $validated['numero_serie'],
         ],
         [
-            'peso_kg' => $requierePeso ? $validated['peso_kg'] : null, // nunca guarda 0 como peso real
-            'reps_sugeridas' => 0,
+            'peso_kg' => $requierePeso ? $validated['peso_kg'] : null,
+            'reps_sugeridas' => $ejercicioRutina->reps_objetivo, // ahora sí, el valor real
             'reps_reales' => $validated['reps_reales'],
             'rpe' => $validated['rpe'],
             'completada' => $completada,
