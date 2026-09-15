@@ -73,6 +73,9 @@ const adminNavItems: NavItem[] = [
     { title: 'Parámetros del motor', 
         href: '/admin/parametros', 
         icon: ListChecks },
+    { title: 'Auditoría de alertas', 
+        href: '/admin/auditoria', 
+        icon: ListChecks },
 ];
 
 const footerNavItems: NavItem[] = [

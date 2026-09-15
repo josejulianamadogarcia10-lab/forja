@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\PatronMovimientoController;
 use App\Http\Controllers\Admin\TipoEquipoController;
 use App\Http\Controllers\Admin\MaquinaController;
 use App\Http\Controllers\Admin\ParametroMotorController;
+use App\Http\Controllers\Admin\AuditoriaController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -72,6 +73,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('parametros/acoplado-bloqueo', [ParametroMotorController::class, 'actualizarAcopladoBloqueo'])->name('parametros.acoplado-bloqueo');
     Route::post('parametros/acoplado-advertencia', [ParametroMotorController::class, 'actualizarAcopladoAdvertencia'])->name('parametros.acoplado-advertencia');
     Route::post('parametros/rango-reps', [ParametroMotorController::class, 'actualizarRangoReps'])->name('parametros.rango-reps');
+    Route::get('auditoria', [AuditoriaController::class, 'index'])->name('auditoria.index');
+
 });
 
 require __DIR__.'/settings.php';
