@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, Dumbbell, ClipboardList, ListChecks } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { BookOpen, FolderGit2, LayoutGrid, Dumbbell, ClipboardList, ListChecks, Users, Shirt } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -38,14 +38,37 @@ const mainNavItems: NavItem[] = [
         icon: ListChecks,
     },
     {
-    title: 'Historial',
-    href: '/historial',
-    icon: ClipboardList, //ícono 
+        title: 'Historial',
+        href: '/historial',
+        icon: ClipboardList,
+    },
+];
+
+const adminNavItems: NavItem[] = [
+    {
+        title: 'Gestión de usuarios',
+        href: '/admin/usuarios',
+        icon: Users,
     },
     {
-    title: 'Taxonomía de músculos',
-    href: '/admin/taxonomia',
-    icon: ListChecks, // reusando el mismo ícono que ya importaste
+        title: 'Taxonomía de músculos',
+        href: '/admin/taxonomia',
+        icon: ListChecks,
+    },
+    {
+        title: 'Patrones de movimiento',
+        href: '/admin/patrones',
+        icon: ListChecks,
+    },
+    {
+        title: 'Equipo',
+        href: '/admin/equipos',
+        icon: ListChecks,
+    },
+    {
+        title: 'Máquinas',
+        href: '/admin/maquinas',
+        icon: ListChecks,
     },
 ];
 
@@ -63,6 +86,9 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage<{ auth: { user: { rol: string } } }>().props;
+    const esAdmin = auth.user.rol === 'administrador_global';
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -76,10 +102,10 @@ export function AppSidebar() {
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
-
-            <SidebarContent>
-                <NavMain items={mainNavItems} />
-            </SidebarContent>
+<SidebarContent>
+    {!esAdmin && <NavMain items={mainNavItems} />}
+    {esAdmin && <NavMain items={adminNavItems} />}
+</SidebarContent>
 
             <SidebarFooter>
                 <NavFooter items={footerNavItems} className="mt-auto" />

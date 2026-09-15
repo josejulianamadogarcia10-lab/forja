@@ -11,6 +11,10 @@ use App\Http\Controllers\ReubicacionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HistorialController;
 use App\Http\Controllers\Admin\TaxonomiaMusculoController;
+use App\Http\Controllers\Admin\PatronMovimientoController;
+use App\Http\Controllers\Admin\TipoEquipoController;
+use App\Http\Controllers\Admin\MaquinaController;
+
 
 
 Route::inertia('/', 'welcome')->name('home');
@@ -60,16 +64,24 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::post('usuarios/{user}/habilitar', [UsuarioController::class, 'habilitar'])->name('usuarios.habilitar');
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
 
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
     Route::get('usuarios/{user}', [UsuarioController::class, 'show'])->name('usuarios.show');
     Route::post('usuarios/{user}/suspender', [UsuarioController::class, 'suspender'])->name('usuarios.suspender');
     Route::post('usuarios/{user}/habilitar', [UsuarioController::class, 'habilitar'])->name('usuarios.habilitar');
- Route::get('taxonomia', [TaxonomiaMusculoController::class, 'index'])->name('taxonomia.index');
+    Route::get('taxonomia', [TaxonomiaMusculoController::class, 'index'])->name('taxonomia.index');
     Route::post('taxonomia', [TaxonomiaMusculoController::class, 'store'])->name('taxonomia.store');
     Route::put('taxonomia/{taxonomiaMusculo}', [TaxonomiaMusculoController::class, 'update'])->name('taxonomia.update');
-});
+    Route::get('patrones', [PatronMovimientoController::class, 'index'])->name('patrones.index');
+    Route::post('patrones', [PatronMovimientoController::class, 'store'])->name('patrones.store');
+    Route::delete('patrones/{patronMovimiento}', [PatronMovimientoController::class, 'destroy'])->name('patrones.destroy');
 
+    Route::get('equipos', [TipoEquipoController::class, 'index'])->name('equipos.index');
+    Route::post('equipos', [TipoEquipoController::class, 'store'])->name('equipos.store');
+
+    Route::get('maquinas', [MaquinaController::class, 'index'])->name('maquinas.index');
+    Route::post('maquinas', [MaquinaController::class, 'store'])->name('maquinas.store');
+});
 require __DIR__.'/settings.php';
 
