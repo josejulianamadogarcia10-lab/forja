@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\EjercicioRutina;
+use App\Models\ParametroMotor;
 
 class ProgresionService
 {
@@ -153,22 +154,20 @@ class ProgresionService
     }
 
     private function topeRepsPorObjetivo(string $objetivo): int
-    {
-        return match ($objetivo) {
-            'hipertrofia' => 12,
-            'resistencia' => 20,
-            default => 12,
-        };
+{
+    if ($objetivo === 'fuerza') {
+        return (int) ParametroMotor::obtener('reps_fijas_fuerza_max', 5);
     }
+    return (int) ParametroMotor::obtener("tope_reps_{$objetivo}", 12);
+}
 
-    private function baseRepsPorObjetivo(string $objetivo): int
-    {
-        return match ($objetivo) {
-            'hipertrofia' => 8,
-            'resistencia' => 15,
-            default => 8,
-        };
+private function baseRepsPorObjetivo(string $objetivo): int
+{
+    if ($objetivo === 'fuerza') {
+        return (int) ParametroMotor::obtener('reps_fijas_fuerza_min', 3);
     }
+    return (int) ParametroMotor::obtener("base_reps_{$objetivo}", 8);
+}
 
     public function reducirVolumen(EjercicioRutina $ejercicioRutina, float $porcentaje): void
 {

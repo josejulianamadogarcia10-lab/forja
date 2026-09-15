@@ -9,16 +9,30 @@ use Inertia\Inertia;
 
 class ParametroMotorController extends Controller
 {
-    public function index()
-    {
-        $parametros = ParametroMotor::all()->groupBy('categoria');
+  public function index()
+{
+    $parametros = ParametroMotor::all()->groupBy('categoria');
 
-        return Inertia::render('admin/parametros/Index', [
-            'independientes' => $parametros->get('independiente', collect())->values(),
-            'acopladosBloqueo' => $parametros->get('acoplado_bloqueo', collect())->values(),
-            'acopladosAdvertencia' => $parametros->get('acoplado_advertencia', collect())->values(),
-        ]);
-    }
+    $independientes = $parametros->get('independiente', collect());
+
+    // Separamos los 6 de rango de reps del resto de independientes,
+    // porque tienen su propia advertencia y validación (base < tope).
+    $clavesRangoReps = [
+        'base_reps_hipertrofia', 'tope_reps_hipertrofia',
+        'base_reps_resistencia', 'tope_reps_resistencia',
+        'reps_fijas_fuerza_min', 'reps_fijas_fuerza_max',
+    ];
+
+    $rangoReps = $independientes->whereIn('clave', $clavesRangoReps)->values();
+    $independientesResto = $independientes->reject(fn ($p) => in_array($p->clave, $clavesRangoReps))->values();
+
+    return Inertia::render('admin/parametros/Index', [
+        'independientes' => $independientesResto,
+        'rangoReps' => $rangoReps,
+        'acopladosBloqueo' => $parametros->get('acoplado_bloqueo', collect())->values(),
+        'acopladosAdvertencia' => $parametros->get('acoplado_advertencia', collect())->values(),
+    ]);
+}
 
     public function actualizarIndependiente(Request $request)
     {
@@ -79,4 +93,25 @@ class ParametroMotorController extends Controller
 
         return back()->with('success', 'Parámetro actualizado.');
     }
+
+    public function actualizarRangoReps(Request $request)
+{
+    $validated = $request->validate([
+        'clave_base' => 'required|exists:parametros_motor,clave',
+        'valor_base' => 'required|numeric',
+        'clave_tope' => 'required|exists:parametros_motor,clave',
+        'valor_tope' => 'required|numeric',
+    ]);
+
+    if ($validated['valor_base'] >= $validated['valor_tope']) {
+        return back()->withErrors([
+            'rango' => 'La base debe ser menor que las reps tope.',
+        ]);
+    }
+
+    ParametroMotor::actualizar($validated['clave_base'], $validated['valor_base']);
+    ParametroMotor::actualizar($validated['clave_tope'], $validated['valor_tope']);
+
+    return back()->with('success', 'Rango actualizado.');
+}
 }

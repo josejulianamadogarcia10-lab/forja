@@ -10,11 +10,12 @@ interface Parametro {
 
 interface Props {
     independientes: Parametro[];
+    rangoReps: Parametro[];
     acopladosBloqueo: Parametro[];
     acopladosAdvertencia: Parametro[];
 }
 
-export default function Index({ independientes, acopladosBloqueo, acopladosAdvertencia }: Props) {
+export default function Index({ independientes, rangoReps, acopladosBloqueo, acopladosAdvertencia }: Props) {
     return (
         <>
             <Head title="Parámetros del motor" />
@@ -25,6 +26,7 @@ export default function Index({ independientes, acopladosBloqueo, acopladosAdver
                 </p>
 
                 <SeccionIndependientes parametros={independientes} />
+                <SeccionRangoReps parametros={rangoReps} />
                 <SeccionAcopladaBloqueo parametros={acopladosBloqueo} />
                 <SeccionAcopladaAdvertencia parametros={acopladosAdvertencia} />
             </div>
@@ -275,6 +277,108 @@ function SeccionAcopladaAdvertencia({ parametros }: { parametros: Parametro[] })
                     ⚠ Este cálculo también decide cuándo se evalúa Fatiga para usuarios de 2–3 días/semana.
                 </div>
             )}
+        </div>
+    );
+
+    
+}
+function SeccionRangoReps({ parametros }: { parametros: Parametro[] }) {
+    const [valores, setValores] = useState<Record<string, string>>(
+        Object.fromEntries(parametros.map((p) => [p.clave, p.valor]))
+    );
+    const [mensaje, setMensaje] = useState<Record<string, string>>({});
+    const [tipoMensaje, setTipoMensaje] = useState<Record<string, 'exito' | 'error'>>({});
+    const [guardando, setGuardando] = useState<string | null>(null);
+
+    const rangos = [
+        { objetivo: 'hipertrofia', claveBase: 'base_reps_hipertrofia', claveTope: 'tope_reps_hipertrofia', etiquetaBase: 'Reps base', etiquetaTope: 'Reps tope' },
+        { objetivo: 'resistencia', claveBase: 'base_reps_resistencia', claveTope: 'tope_reps_resistencia', etiquetaBase: 'Reps base', etiquetaTope: 'Reps tope' },
+        { objetivo: 'fuerza', claveBase: 'reps_fijas_fuerza_min', claveTope: 'reps_fijas_fuerza_max', etiquetaBase: 'Reps mínimas', etiquetaTope: 'Reps máximas' },
+    ];
+
+    const guardarRango = (r: (typeof rangos)[number]) => {
+        setGuardando(r.objetivo);
+        setMensaje({ ...mensaje, [r.objetivo]: '' });
+
+        router.post(
+            '/admin/parametros/rango-reps',
+            {
+                clave_base: r.claveBase,
+                valor_base: valores[r.claveBase],
+                clave_tope: r.claveTope,
+                valor_tope: valores[r.claveTope],
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setMensaje((m) => ({ ...m, [r.objetivo]: '✓ Guardado' }));
+                    setTipoMensaje((t) => ({ ...t, [r.objetivo]: 'exito' }));
+                },
+                onError: (errors) => {
+                    setMensaje((m) => ({ ...m, [r.objetivo]: (errors.rango as string) ?? '✕ Error' }));
+                    setTipoMensaje((t) => ({ ...t, [r.objetivo]: 'error' }));
+                },
+                onFinish: () => setGuardando(null),
+            }
+        );
+    };
+
+    return (
+        <div className="border border-purple-200 rounded-lg p-4 mb-4">
+            <div className="flex items-center justify-between mb-2">
+                <h2 className="font-semibold">Rangos de repeticiones por objetivo</h2>
+                <span className="text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded">Acoplado — bloquea</span>
+            </div>
+
+            <div className="bg-purple-50 border border-purple-200 rounded p-3 mb-4 text-xs text-purple-900">
+                ⚠ <strong>Advertencia:</strong> estos valores definen el ciclo completo de progresión
+                de cada objetivo. La base siempre debe ser menor que el tope. Cambiar estos números
+                mientras usuarios ya están en medio de su progresión puede dejarlos con un
+                objetivo fuera del nuevo rango — el sistema no corrige automáticamente ejercicios
+                ya en curso, solo aplica el cambio hacia adelante.
+            </div>
+
+            {rangos.map((r) => (
+                <div key={r.objetivo} className="border-t py-3">
+                    <div className="text-sm font-medium capitalize mb-2">{r.objetivo}</div>
+                    <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-1">
+                            <span className="text-xs text-gray-500">{r.etiquetaBase}:</span>
+                            <input
+                                type="number"
+                                value={valores[r.claveBase] ?? ''}
+                                onChange={(e) => setValores({ ...valores, [r.claveBase]: e.target.value })}
+                                className="border rounded p-1 w-16 text-center"
+                            />
+                        </div>
+                        <div className="flex items-center gap-1">
+                            <span className="text-xs text-gray-500">{r.etiquetaTope}:</span>
+                            <input
+                                type="number"
+                                value={valores[r.claveTope] ?? ''}
+                                onChange={(e) => setValores({ ...valores, [r.claveTope]: e.target.value })}
+                                className="border rounded p-1 w-16 text-center"
+                            />
+                        </div>
+                        <button
+                            onClick={() => guardarRango(r)}
+                            disabled={guardando === r.objetivo}
+                            className="text-blue-600 text-xs"
+                        >
+                            {guardando === r.objetivo ? 'Guardando...' : 'Guardar'}
+                        </button>
+                        {mensaje[r.objetivo] && (
+                            <span
+                                className={
+                                    tipoMensaje[r.objetivo] === 'error' ? 'text-red-600 text-xs' : 'text-green-600 text-xs'
+                                }
+                            >
+                                {mensaje[r.objetivo]}
+                            </span>
+                        )}
+                    </div>
+                </div>
+            ))}
         </div>
     );
 }
