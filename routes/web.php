@@ -10,6 +10,8 @@ use App\Http\Controllers\SustitucionController;
 use App\Http\Controllers\ReubicacionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HistorialController;
+use App\Http\Controllers\Admin\TaxonomiaMusculoController;
+
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -58,12 +60,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::post('usuarios/{user}/habilitar', [UsuarioController::class, 'habilitar'])->name('usuarios.habilitar');
-
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+
     Route::get('usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
     Route::get('usuarios/{user}', [UsuarioController::class, 'show'])->name('usuarios.show');
     Route::post('usuarios/{user}/suspender', [UsuarioController::class, 'suspender'])->name('usuarios.suspender');
     Route::post('usuarios/{user}/habilitar', [UsuarioController::class, 'habilitar'])->name('usuarios.habilitar');
+ Route::get('taxonomia', [TaxonomiaMusculoController::class, 'index'])->name('taxonomia.index');
+    Route::post('taxonomia', [TaxonomiaMusculoController::class, 'store'])->name('taxonomia.store');
+    Route::put('taxonomia/{taxonomiaMusculo}', [TaxonomiaMusculoController::class, 'update'])->name('taxonomia.update');
 });
 
 require __DIR__.'/settings.php';

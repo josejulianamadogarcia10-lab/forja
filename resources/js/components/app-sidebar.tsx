@@ -42,6 +42,11 @@ const mainNavItems: NavItem[] = [
     href: '/historial',
     icon: ClipboardList, //ícono 
     },
+    {
+    title: 'Taxonomía de músculos',
+    href: '/admin/taxonomia',
+    icon: ListChecks, // reusando el mismo ícono que ya importaste
+    },
 ];
 
 const footerNavItems: NavItem[] = [
