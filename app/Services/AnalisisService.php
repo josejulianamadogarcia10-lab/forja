@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\EjercicioRutina;
 use App\Models\Recomendacion;
+use App\Models\ParametroMotor;
 
 class AnalisisService
 {
@@ -126,11 +127,13 @@ class AnalisisService
         $this->progresion->reducirVolumen($ejercicioRutina, 0.15);
     }
 
-    private function evaluarSobrecarga(EjercicioRutina $ejercicioRutina, int $bloqueActual, ?float $exceso): void
-    {
-        if ($exceso === null || $exceso <= 20) {
-            return;
-        }
+   private function evaluarSobrecarga(EjercicioRutina $ejercicioRutina, int $bloqueActual, ?float $exceso): void
+{
+    $umbralSobrecarga = (float) ParametroMotor::obtener('sobrecarga_umbral_exceso', 20);
+
+    if ($exceso === null || $exceso <= $umbralSobrecarga) {
+        return;
+    }
 
         if ($this->tieneRecomendacionPendiente($ejercicioRutina, 'sobrecarga')) {
             return;
@@ -189,38 +192,22 @@ class AnalisisService
             ->exists();
     }
 
-    private function ventanaEstancamiento(EjercicioRutina $ejercicioRutina): int
-    {
-        $objetivo = $this->objetivoDelUsuario($ejercicioRutina);
-        return match ($objetivo) {
-            'fuerza' => 5,
-            'hipertrofia' => 4,
-            'resistencia' => 3,
-            default => 4,
-        };
-    }
+   private function ventanaEstancamiento(EjercicioRutina $ejercicioRutina): int
+{
+    $objetivo = $this->objetivoDelUsuario($ejercicioRutina);
+    return (int) ParametroMotor::obtener("estancamiento_{$objetivo}", 4);
+}
 
-    private function ventanaProgresionPositiva(EjercicioRutina $ejercicioRutina): int
-    {
-        $objetivo = $this->objetivoDelUsuario($ejercicioRutina);
-        return match ($objetivo) {
-            'fuerza' => 4,
-            'hipertrofia' => 3,
-            'resistencia' => 2,
-            default => 3,
-        };
-    }
-
-    private function umbralFatigaPorObjetivo(EjercicioRutina $ejercicioRutina): float
-    {
-        $objetivo = $this->objetivoDelUsuario($ejercicioRutina);
-        return match ($objetivo) {
-            'fuerza' => 9.0,
-            'hipertrofia' => 8.0,
-            'resistencia' => 8.5,
-            default => 8.0,
-        };
-    }
+   private function ventanaProgresionPositiva(EjercicioRutina $ejercicioRutina): int
+{
+    $objetivo = $this->objetivoDelUsuario($ejercicioRutina);
+    return (int) ParametroMotor::obtener("progresion_positiva_{$objetivo}", 3);
+}
+private function umbralFatigaPorObjetivo(EjercicioRutina $ejercicioRutina): float
+{
+    $objetivo = $this->objetivoDelUsuario($ejercicioRutina);
+    return (float) ParametroMotor::obtener("fatiga_umbral_{$objetivo}", 8.0);
+}
 
     private function objetivoDelUsuario(EjercicioRutina $ejercicioRutina): string
     {

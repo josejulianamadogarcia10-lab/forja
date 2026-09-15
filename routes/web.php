@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\TaxonomiaMusculoController;
 use App\Http\Controllers\Admin\PatronMovimientoController;
 use App\Http\Controllers\Admin\TipoEquipoController;
 use App\Http\Controllers\Admin\MaquinaController;
+use App\Http\Controllers\Admin\ParametroMotorController;
 
 
 
@@ -82,6 +83,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::get('maquinas', [MaquinaController::class, 'index'])->name('maquinas.index');
     Route::post('maquinas', [MaquinaController::class, 'store'])->name('maquinas.store');
+    Route::get('parametros', [ParametroMotorController::class, 'index'])->name('parametros.index');
+    Route::post('parametros/independiente', [ParametroMotorController::class, 'actualizarIndependiente'])->name('parametros.independiente');
+    Route::post('parametros/acoplado-bloqueo', [ParametroMotorController::class, 'actualizarAcopladoBloqueo'])->name('parametros.acoplado-bloqueo');
+    Route::post('parametros/acoplado-advertencia', [ParametroMotorController::class, 'actualizarAcopladoAdvertencia'])->name('parametros.acoplado-advertencia');
 });
 require __DIR__.'/settings.php';
 

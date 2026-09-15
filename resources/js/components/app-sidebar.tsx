@@ -13,7 +13,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { dashboard } from '@/routes';    
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -70,6 +70,9 @@ const adminNavItems: NavItem[] = [
         href: '/admin/maquinas',
         icon: ListChecks,
     },
+    { title: 'Parámetros del motor', 
+        href: '/admin/parametros', 
+        icon: ListChecks },
 ];
 
 const footerNavItems: NavItem[] = [
