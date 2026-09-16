@@ -30,14 +30,23 @@ class TaxonomiaMusculoController extends Controller
         return back()->with('success', 'Músculo agregado.');
     }
 
-    public function update(Request $request, TaxonomiaMusculo $taxonomiaMusculo)
-    {
-        $validated = $request->validate([
-            'tamano' => 'required|in:grande,mediano,pequeno',
-        ]);
+ public function update(Request $request, TaxonomiaMusculo $taxonomiaMusculo)
+{
+    $validated = $request->validate([
+        'tamano' => 'required|in:grande,mediano,pequeno',
+    ]);
 
-        $taxonomiaMusculo->update($validated);
+    $tamanoAnterior = $taxonomiaMusculo->tamano;
 
-        return back()->with('success', 'Tamaño actualizado — el cambio ya afecta a los ejercicios que usan este músculo.');
-    }
+    $taxonomiaMusculo->update($validated);
+
+    \App\Models\HistorialCambio::registrar(
+        'Cambió tamaño de músculo',
+        $taxonomiaMusculo->nombre,
+        $tamanoAnterior,
+        $validated['tamano']
+    );
+
+    return back()->with('success', 'Tamaño actualizado — el cambio ya afecta a los ejercicios que usan este músculo.');
+}
 }

@@ -71,26 +71,33 @@ class SubAdministradorController extends Controller
     }
 
     public function actualizarPermisos(Request $request, User $user)
-    {
-        if (!$user->es_sub_administrador) {
-            abort(404);
-        }
-
-        $validated = $request->validate([
-            'permisos' => 'required|array',
-            'permisos.*.modulo' => 'required|string',
-            'permisos.*.ver' => 'required|boolean',
-            'permisos.*.editar' => 'required|boolean',
-        ]);
-
-        foreach ($validated['permisos'] as $item) {
-            $ver = $item['ver'] || $item['editar'];
-
-            PermisoUsuario::where('user_id', $user->id)
-                ->where('modulo', $item['modulo'])
-                ->update(['ver' => $ver, 'editar' => $item['editar']]);
-        }
-
-        return back()->with('success', 'Permisos actualizados.');
+{
+    if (!$user->es_sub_administrador) {
+        abort(404);
     }
+
+    $validated = $request->validate([
+        'permisos' => 'required|array',
+        'permisos.*.modulo' => 'required|string',
+        'permisos.*.ver' => 'required|boolean',
+        'permisos.*.editar' => 'required|boolean',
+    ]);
+
+    foreach ($validated['permisos'] as $item) {
+        $ver = $item['ver'] || $item['editar'];
+
+        PermisoUsuario::where('user_id', $user->id)
+            ->where('modulo', $item['modulo'])
+            ->update(['ver' => $ver, 'editar' => $item['editar']]);
+    }
+
+    \App\Models\HistorialCambio::registrar(
+        'Actualizó permisos de sub-administrador',
+        $user->name,
+        null,
+        collect($validated['permisos'])->map(fn ($p) => "{$p['modulo']}: ver={$p['ver']}, editar={$p['editar']}")->implode(' | ')
+    );
+
+    return back()->with('success', 'Permisos actualizados.');
+}
 }

@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\MaquinaController;
 use App\Http\Controllers\Admin\ParametroMotorController;
 use App\Http\Controllers\Admin\AuditoriaController;
 use App\Http\Controllers\Admin\SubAdministradorController;
+use App\Http\Controllers\Admin\HistorialCambiosController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -80,6 +81,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('roles', [SubAdministradorController::class, 'store'])->middleware('puede-editar')->name('roles.store');
     Route::get('roles/{user}', [SubAdministradorController::class, 'show'])->name('roles.show');
     Route::post('roles/{user}/permisos', [SubAdministradorController::class, 'actualizarPermisos'])->middleware('puede-editar')->name('roles.permisos');
-});
+Route::get('historial', [HistorialCambiosController::class, 'index'])->name('historial.index');
+
+    });
 
 require __DIR__.'/settings.php';

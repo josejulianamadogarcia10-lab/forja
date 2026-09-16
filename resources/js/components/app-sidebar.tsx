@@ -86,6 +86,7 @@ export function AppSidebar() {
         puedeVer('parametros_auditoria') && { title: 'Parámetros del motor', href: '/admin/parametros', icon: ListChecks },
         puedeVer('parametros_auditoria') && { title: 'Auditoría de alertas', href: '/admin/auditoria', icon: ListChecks },
         puedeVer('roles') && { title: 'Roles y permisos', href: '/admin/roles', icon: Users },
+        esAdminGlobal && { title: 'Historial de cambios', href: '/admin/historial', icon: ClipboardList },
     ].filter(Boolean) as NavItem[];
 
     return (

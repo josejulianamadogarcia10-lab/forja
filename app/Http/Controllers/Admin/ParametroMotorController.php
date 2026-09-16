@@ -35,66 +35,95 @@ class ParametroMotorController extends Controller
 }
 
     public function actualizarIndependiente(Request $request)
-    {
-        $validated = $request->validate([
-            'clave' => 'required|exists:parametros_motor,clave',
-            'valor' => 'required|numeric',
-        ]);
+{
+    $validated = $request->validate([
+        'clave' => 'required|exists:parametros_motor,clave',
+        'valor' => 'required|numeric',
+    ]);
 
-        ParametroMotor::actualizar($validated['clave'], $validated['valor']);
+    $parametro = ParametroMotor::where('clave', $validated['clave'])->first();
+    $valorAnterior = $parametro->valor;
 
-        return back()->with('success', 'Parámetro actualizado.');
+    ParametroMotor::actualizar($validated['clave'], $validated['valor']);
+
+    \App\Models\HistorialCambio::registrar(
+        'Editó parámetro',
+        $parametro->descripcion ?? $validated['clave'],
+        $valorAnterior,
+        (string) $validated['valor']
+    );
+
+    return back()->with('success', 'Parámetro actualizado.');
+}
+
+public function actualizarAcopladoBloqueo(Request $request)
+{
+    $validated = $request->validate([
+        'valores' => 'required|array',
+        'valores.*.clave' => 'required|exists:parametros_motor,clave',
+        'valores.*.valor' => 'required|numeric',
+    ]);
+
+    $porObjetivo = [];
+    foreach ($validated['valores'] as $item) {
+        if (str_starts_with($item['clave'], 'estancamiento_')) {
+            $objetivo = str_replace('estancamiento_', '', $item['clave']);
+            $porObjetivo[$objetivo]['estancamiento'] = $item['valor'];
+        } elseif (str_starts_with($item['clave'], 'progresion_positiva_')) {
+            $objetivo = str_replace('progresion_positiva_', '', $item['clave']);
+            $porObjetivo[$objetivo]['progresion_positiva'] = $item['valor'];
+        }
     }
 
-    public function actualizarAcopladoBloqueo(Request $request)
-    {
-        $validated = $request->validate([
-            'valores' => 'required|array',
-            'valores.*.clave' => 'required|exists:parametros_motor,clave',
-            'valores.*.valor' => 'required|numeric',
-        ]);
-
-        // Validar la relación antes de guardar NADA — o se guardan
-        // los 6 juntos, o no se guarda ninguno.
-        $porObjetivo = [];
-        foreach ($validated['valores'] as $item) {
-            if (str_starts_with($item['clave'], 'estancamiento_')) {
-                $objetivo = str_replace('estancamiento_', '', $item['clave']);
-                $porObjetivo[$objetivo]['estancamiento'] = $item['valor'];
-            } elseif (str_starts_with($item['clave'], 'progresion_positiva_')) {
-                $objetivo = str_replace('progresion_positiva_', '', $item['clave']);
-                $porObjetivo[$objetivo]['progresion_positiva'] = $item['valor'];
-            }
+    foreach ($porObjetivo as $objetivo => $valores) {
+        if ($valores['estancamiento'] <= $valores['progresion_positiva']) {
+            return back()->withErrors([
+                'valores' => "Estancamiento de {$objetivo} debe ser mayor que su Progresión positiva.",
+            ]);
         }
-
-        foreach ($porObjetivo as $objetivo => $valores) {
-            if ($valores['estancamiento'] <= $valores['progresion_positiva']) {
-                return back()->withErrors([
-                    'valores' => "Estancamiento de {$objetivo} debe ser mayor que su Progresión positiva.",
-                ]);
-            }
-        }
-
-        foreach ($validated['valores'] as $item) {
-            ParametroMotor::actualizar($item['clave'], $item['valor']);
-        }
-
-        return back()->with('success', 'Parámetros actualizados — las relaciones se mantienen válidas.');
     }
 
-    public function actualizarAcopladoAdvertencia(Request $request)
-    {
-        $validated = $request->validate([
-            'clave' => 'required|exists:parametros_motor,clave',
-            'valor' => 'required|numeric',
-        ]);
+    // Capturamos los valores anteriores ANTES de sobreescribirlos.
+    $valoresAnteriores = ParametroMotor::whereIn('clave', collect($validated['valores'])->pluck('clave'))
+        ->pluck('valor', 'clave');
 
-        ParametroMotor::actualizar($validated['clave'], $validated['valor']);
-
-        return back()->with('success', 'Parámetro actualizado.');
+    foreach ($validated['valores'] as $item) {
+        ParametroMotor::actualizar($item['clave'], $item['valor']);
     }
 
-    public function actualizarRangoReps(Request $request)
+    \App\Models\HistorialCambio::registrar(
+        'Editó parámetros acoplados (Estancamiento/Progresión positiva)',
+        implode(', ', collect($validated['valores'])->pluck('clave')->all()),
+        $valoresAnteriores->implode(', '),
+        collect($validated['valores'])->pluck('valor')->implode(', ')
+    );
+
+    return back()->with('success', 'Parámetros actualizados — las relaciones se mantienen válidas.');
+}
+
+   public function actualizarAcopladoAdvertencia(Request $request)
+{
+    $validated = $request->validate([
+        'clave' => 'required|exists:parametros_motor,clave',
+        'valor' => 'required|numeric',
+    ]);
+
+    $parametro = ParametroMotor::where('clave', $validated['clave'])->first();
+    $valorAnterior = $parametro->valor;
+
+    ParametroMotor::actualizar($validated['clave'], $validated['valor']);
+
+    \App\Models\HistorialCambio::registrar(
+        'Editó parámetro (Sobrecarga)',
+        $parametro->descripcion ?? $validated['clave'],
+        $valorAnterior,
+        (string) $validated['valor']
+    );
+
+    return back()->with('success', 'Parámetro actualizado.');
+}
+
+ public function actualizarRangoReps(Request $request)
 {
     $validated = $request->validate([
         'clave_base' => 'required|exists:parametros_motor,clave',
@@ -105,12 +134,22 @@ class ParametroMotorController extends Controller
 
     if ($validated['valor_base'] >= $validated['valor_tope']) {
         return back()->withErrors([
-            'rango' => 'La base debe ser menor que las reps tope.',
+            'rango' => 'La base debe ser menor que el tope.',
         ]);
     }
 
+    $anteriorBase = ParametroMotor::where('clave', $validated['clave_base'])->value('valor');
+    $anteriorTope = ParametroMotor::where('clave', $validated['clave_tope'])->value('valor');
+
     ParametroMotor::actualizar($validated['clave_base'], $validated['valor_base']);
     ParametroMotor::actualizar($validated['clave_tope'], $validated['valor_tope']);
+
+    \App\Models\HistorialCambio::registrar(
+        'Editó rango de reps',
+        "{$validated['clave_base']} / {$validated['clave_tope']}",
+        "{$anteriorBase} / {$anteriorTope}",
+        "{$validated['valor_base']} / {$validated['valor_tope']}"
+    );
 
     return back()->with('success', 'Rango actualizado.');
 }
