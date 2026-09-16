@@ -15,14 +15,14 @@ class HistorialCambio extends Model
         return $this->belongsTo(User::class);
     }
 
-    public static function registrar(string $accion, string $detalle, ?string $anterior = null, ?string $nuevo = null): void
-    {
-        static::create([
-            'user_id' => auth()->id(),
-            'accion' => $accion,
-            'detalle' => $detalle,
-            'valor_anterior' => $anterior,
-            'valor_nuevo' => $nuevo,
-        ]);
-    }
+  public static function registrar(string $accion, string $detalle, ?string $anterior = null, ?string $nuevo = null): void
+{
+    static::create([
+        'user_id' => \Illuminate\Support\Facades\Auth::id(),
+        'accion' => $accion,
+        'detalle' => $detalle,
+        'valor_anterior' => $anterior,
+        'valor_nuevo' => $nuevo,
+    ]);
+}
 }
