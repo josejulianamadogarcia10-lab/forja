@@ -13,7 +13,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';    
+import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -44,40 +44,6 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
-const adminNavItems: NavItem[] = [
-    {
-        title: 'Gestión de usuarios',
-        href: '/admin/usuarios',
-        icon: Users,
-    },
-    {
-        title: 'Taxonomía de músculos',
-        href: '/admin/taxonomia',
-        icon: ListChecks,
-    },
-    {
-        title: 'Patrones de movimiento',
-        href: '/admin/patrones',
-        icon: ListChecks,
-    },
-    {
-        title: 'Equipo',
-        href: '/admin/equipos',
-        icon: ListChecks,
-    },
-    {
-        title: 'Máquinas',
-        href: '/admin/maquinas',
-        icon: ListChecks,
-    },
-    { title: 'Parámetros del motor', 
-        href: '/admin/parametros', 
-        icon: ListChecks },
-    { title: 'Auditoría de alertas', 
-        href: '/admin/auditoria', 
-        icon: ListChecks },
-];
-
 const footerNavItems: NavItem[] = [
     {
         title: 'Repository',
@@ -92,8 +58,35 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const { auth } = usePage<{ auth: { user: { rol: string } } }>().props;
-    const esAdmin = auth.user.rol === 'administrador_global';
+    const { auth } = usePage<{
+        auth: {
+            user: {
+                rol: string;
+                es_sub_administrador: boolean;
+                permisos_indexados?: Record<string, { ver: boolean; editar: boolean }> | null;
+            };
+        };
+    }>().props;
+
+    const esAdminGlobal = auth.user.rol === 'administrador_global';
+    const esSubAdmin = auth.user.es_sub_administrador;
+    const esAdminOSubAdmin = esAdminGlobal || esSubAdmin;
+
+    const puedeVer = (modulo: string) => {
+        if (esAdminGlobal) return true;
+        return auth.user.permisos_indexados?.[modulo]?.ver ?? false;
+    };
+
+    const adminNavItemsFiltrados: NavItem[] = [
+        puedeVer('usuarios') && { title: 'Gestión de usuarios', href: '/admin/usuarios', icon: Users },
+        puedeVer('catalogo') && { title: 'Taxonomía de músculos', href: '/admin/taxonomia', icon: ListChecks },
+        puedeVer('catalogo') && { title: 'Patrones de movimiento', href: '/admin/patrones', icon: ListChecks },
+        puedeVer('catalogo') && { title: 'Equipo', href: '/admin/equipos', icon: ListChecks },
+        puedeVer('catalogo') && { title: 'Máquinas', href: '/admin/maquinas', icon: ListChecks },
+        puedeVer('parametros_auditoria') && { title: 'Parámetros del motor', href: '/admin/parametros', icon: ListChecks },
+        puedeVer('parametros_auditoria') && { title: 'Auditoría de alertas', href: '/admin/auditoria', icon: ListChecks },
+        puedeVer('roles') && { title: 'Roles y permisos', href: '/admin/roles', icon: Users },
+    ].filter(Boolean) as NavItem[];
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -108,10 +101,11 @@ export function AppSidebar() {
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
-<SidebarContent>
-    {!esAdmin && <NavMain items={mainNavItems} />}
-    {esAdmin && <NavMain items={adminNavItems} />}
-</SidebarContent>
+
+            <SidebarContent>
+                {!esAdminOSubAdmin && <NavMain items={mainNavItems} />}
+                {esAdminOSubAdmin && <NavMain items={adminNavItemsFiltrados} />}
+            </SidebarContent>
 
             <SidebarFooter>
                 <NavFooter items={footerNavItems} className="mt-auto" />

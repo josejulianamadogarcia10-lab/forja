@@ -27,7 +27,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password','suspendido'])]
+#[Fillable(['name', 'email', 'password', 'suspendido', 'es_sub_administrador'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements PasskeyUser
 {
@@ -69,5 +69,34 @@ public function rutinas()
 public function sesiones()
 {
     return $this->hasMany(Sesion::class);
+}
+public function permisos()
+{
+    return $this->hasMany(PermisoUsuario::class);
+}
+
+public function tienePermiso(string $modulo, string $tipo): bool
+{
+    if ($this->rol === 'administrador_global') {
+        return true; // acceso completo, sin excepciones
+    }
+
+    $permiso = $this->permisos()->where('modulo', $modulo)->first();
+
+    if (!$permiso) {
+        return false;
+    }
+
+    return $tipo === 'ver' ? $permiso->ver : $permiso->editar;
+}
+public function getPermisosIndexadosAttribute()
+{
+    if ($this->rol === 'administrador_global') {
+        return null;
+    }
+
+    return $this->permisos()->get()->keyBy('modulo')->map(function ($p) {
+        return ['ver' => $p->ver, 'editar' => $p->editar];
+    });
 }
 }

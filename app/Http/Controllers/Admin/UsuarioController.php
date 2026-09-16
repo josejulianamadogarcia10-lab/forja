@@ -10,34 +10,36 @@ use Inertia\Inertia;
 class UsuarioController extends Controller
 {
     public function index(Request $request)
-    {
-        $busqueda = $request->input('busqueda');
+{
+    $busqueda = $request->input('busqueda');
 
-        $usuarios = User::with('configuracionRutina')
-            ->when($busqueda, function ($q) use ($busqueda) {
-                $q->where('name', 'like', "%{$busqueda}%")
-                    ->orWhere('email', 'like', "%{$busqueda}%");
-            })
-            ->get()
-            ->map(function ($user) {
-                return [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'rol' => $user->rol,
-                    'objetivo' => $user->configuracionRutina->objetivo ?? null,
-                    'nivel' => $user->configuracionRutina->nivel_experiencia ?? null,
-                    'cumplimiento_promedio' => $this->cumplimientoPromedio($user),
-                ];
-            });
+    $usuarios = User::with('configuracionRutina')
+        ->where('rol', '!=', 'administrador_global')
+        ->where('es_sub_administrador', false)
+        ->when($busqueda, function ($q) use ($busqueda) {
+            $q->where('name', 'like', "%{$busqueda}%")
+                ->orWhere('email', 'like', "%{$busqueda}%");
+        })
+        ->get()
+        ->map(function ($user) {
+            return [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'rol' => $user->rol,
+                'objetivo' => $user->configuracionRutina->objetivo ?? null,
+                'nivel' => $user->configuracionRutina->nivel_experiencia ?? null,
+                'cumplimiento_promedio' => $this->cumplimientoPromedio($user),
+            ];
+        });
 
-        return Inertia::render('admin/usuarios/Index', [
-            'usuarios' => $usuarios,
-            'busqueda' => $busqueda,
-        ]);
-    }
+    return Inertia::render('admin/usuarios/Index', [
+        'usuarios' => $usuarios,
+        'busqueda' => $busqueda,
+    ]);
+}
 
-    public function show(User $user)
+public function show(User $user)
 {
     $user->load('configuracionRutina', 'perfil');
 
@@ -91,6 +93,17 @@ public function suspender(Request $request, User $user)
 
         return $promedio ? round($promedio, 1) : null;
     }
+
+    public function asignarSubRol(Request $request, User $user)
+{
+    $validated = $request->validate([
+        'sub_rol_id' => 'nullable|exists:sub_roles,id',
+    ]);
+
+    $user->update(['sub_rol_id' => $validated['sub_rol_id']]);
+
+    return back()->with('success', 'Sub-rol actualizado.');
+}
 
     public function habilitar(User $user)
 {

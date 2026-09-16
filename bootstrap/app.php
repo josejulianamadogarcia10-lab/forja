@@ -23,9 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
         
-        $middleware->alias([
-        'admin' => \App\Http\Middleware\EsAdministrador::class,
-    ]);
+       $middleware->alias([
+    'admin' => \App\Http\Middleware\EsAdministrador::class,
+    'puede-editar' => \App\Http\Middleware\PuedeEditar::class,
+]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

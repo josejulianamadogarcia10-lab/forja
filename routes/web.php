@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\TipoEquipoController;
 use App\Http\Controllers\Admin\MaquinaController;
 use App\Http\Controllers\Admin\ParametroMotorController;
 use App\Http\Controllers\Admin\AuditoriaController;
+use App\Http\Controllers\Admin\SubAdministradorController;
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -47,34 +48,38 @@ Route::get('/ejercicios-rutina/{ejercicioRutina}/reubicar', [ReubicacionControll
 Route::post('/ejercicios-rutina/{ejercicioRutina}/reubicar', [ReubicacionController::class, 'reubicar'])->name('reubicacion.reubicar');
 
 Route::get('/historial', [HistorialController::class, 'index'])->name('historial.index');
-
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
     Route::get('usuarios/{user}', [UsuarioController::class, 'show'])->name('usuarios.show');
-    Route::post('usuarios/{user}/suspender', [UsuarioController::class, 'suspender'])->name('usuarios.suspender');
-    Route::post('usuarios/{user}/habilitar', [UsuarioController::class, 'habilitar'])->name('usuarios.habilitar');
+    Route::post('usuarios/{user}/suspender', [UsuarioController::class, 'suspender'])->middleware('puede-editar')->name('usuarios.suspender');
+    Route::post('usuarios/{user}/habilitar', [UsuarioController::class, 'habilitar'])->middleware('puede-editar')->name('usuarios.habilitar');
 
     Route::get('taxonomia', [TaxonomiaMusculoController::class, 'index'])->name('taxonomia.index');
-    Route::post('taxonomia', [TaxonomiaMusculoController::class, 'store'])->name('taxonomia.store');
-    Route::put('taxonomia/{taxonomiaMusculo}', [TaxonomiaMusculoController::class, 'update'])->name('taxonomia.update');
+    Route::post('taxonomia', [TaxonomiaMusculoController::class, 'store'])->middleware('puede-editar')->name('taxonomia.store');
+    Route::put('taxonomia/{taxonomiaMusculo}', [TaxonomiaMusculoController::class, 'update'])->middleware('puede-editar')->name('taxonomia.update');
 
     Route::get('patrones', [PatronMovimientoController::class, 'index'])->name('patrones.index');
-    Route::post('patrones', [PatronMovimientoController::class, 'store'])->name('patrones.store');
-    Route::delete('patrones/{patronMovimiento}', [PatronMovimientoController::class, 'destroy'])->name('patrones.destroy');
+    Route::post('patrones', [PatronMovimientoController::class, 'store'])->middleware('puede-editar')->name('patrones.store');
+    Route::delete('patrones/{patronMovimiento}', [PatronMovimientoController::class, 'destroy'])->middleware('puede-editar')->name('patrones.destroy');
 
     Route::get('equipos', [TipoEquipoController::class, 'index'])->name('equipos.index');
-    Route::post('equipos', [TipoEquipoController::class, 'store'])->name('equipos.store');
+    Route::post('equipos', [TipoEquipoController::class, 'store'])->middleware('puede-editar')->name('equipos.store');
 
     Route::get('maquinas', [MaquinaController::class, 'index'])->name('maquinas.index');
-    Route::post('maquinas', [MaquinaController::class, 'store'])->name('maquinas.store');
+    Route::post('maquinas', [MaquinaController::class, 'store'])->middleware('puede-editar')->name('maquinas.store');
 
     Route::get('parametros', [ParametroMotorController::class, 'index'])->name('parametros.index');
-    Route::post('parametros/independiente', [ParametroMotorController::class, 'actualizarIndependiente'])->name('parametros.independiente');
-    Route::post('parametros/acoplado-bloqueo', [ParametroMotorController::class, 'actualizarAcopladoBloqueo'])->name('parametros.acoplado-bloqueo');
-    Route::post('parametros/acoplado-advertencia', [ParametroMotorController::class, 'actualizarAcopladoAdvertencia'])->name('parametros.acoplado-advertencia');
-    Route::post('parametros/rango-reps', [ParametroMotorController::class, 'actualizarRangoReps'])->name('parametros.rango-reps');
+    Route::post('parametros/independiente', [ParametroMotorController::class, 'actualizarIndependiente'])->middleware('puede-editar')->name('parametros.independiente');
+    Route::post('parametros/acoplado-bloqueo', [ParametroMotorController::class, 'actualizarAcopladoBloqueo'])->middleware('puede-editar')->name('parametros.acoplado-bloqueo');
+    Route::post('parametros/acoplado-advertencia', [ParametroMotorController::class, 'actualizarAcopladoAdvertencia'])->middleware('puede-editar')->name('parametros.acoplado-advertencia');
+    Route::post('parametros/rango-reps', [ParametroMotorController::class, 'actualizarRangoReps'])->middleware('puede-editar')->name('parametros.rango-reps');
+
     Route::get('auditoria', [AuditoriaController::class, 'index'])->name('auditoria.index');
 
+    Route::get('roles', [SubAdministradorController::class, 'index'])->name('roles.index');
+    Route::post('roles', [SubAdministradorController::class, 'store'])->middleware('puede-editar')->name('roles.store');
+    Route::get('roles/{user}', [SubAdministradorController::class, 'show'])->name('roles.show');
+    Route::post('roles/{user}/permisos', [SubAdministradorController::class, 'actualizarPermisos'])->middleware('puede-editar')->name('roles.permisos');
 });
 
 require __DIR__.'/settings.php';
