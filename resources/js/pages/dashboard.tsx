@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { dashboard } from '@/routes';
 
 interface Metricas {
@@ -14,6 +14,7 @@ interface Metricas {
 
 interface Props {
     metricas: Metricas | null;
+    periodoActual: string;
 }
 
 const nombreObjetivo: Record<string, string> = {
@@ -22,7 +23,11 @@ const nombreObjetivo: Record<string, string> = {
     resistencia: 'Resistencia muscular',
 };
 
-export default function Dashboard({ metricas }: Props) {
+export default function Dashboard({ metricas, periodoActual }: Props) {
+    const cambiarPeriodo = (dias: string) => {
+        router.get('/dashboard', { dias }, { preserveState: true });
+    };
+
     if (!metricas) {
         return (
             <>
@@ -40,15 +45,26 @@ export default function Dashboard({ metricas }: Props) {
         );
     }
 
-    return (
+   return (
         <>
             <Head title="Dashboard" />
             <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
                     <h1 className="text-2xl font-bold">Tu progreso</h1>
-                    <span className="text-sm bg-gray-100 px-3 py-1 rounded">
-                        {nombreObjetivo[metricas.objetivo]} · Bloque {metricas.bloque_actual}
-                    </span>
+                    <div className="flex items-center gap-2">
+                        <select
+                            value={periodoActual}
+                            onChange={(e) => cambiarPeriodo(e.target.value)}
+                            className="border rounded p-2 text-sm"
+                        >
+                            <option value="7">Últimos 7 días</option>
+                            <option value="30">Últimos 30 días</option>
+                            <option value="todo">Todo el historial</option>
+                        </select>
+                        <span className="text-sm bg-gray-100 px-3 py-1 rounded">
+                            {nombreObjetivo[metricas.objetivo]} · Bloque {metricas.bloque_actual}
+                        </span>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
