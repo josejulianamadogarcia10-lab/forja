@@ -17,7 +17,7 @@ class RutinaController extends Controller
         return redirect()->route('rutina.mostrar')->with('success', 'Rutina generada.');
     }
 
-    public function mostrar(Request $request)
+public function mostrar(Request $request)
 {
     $rutina = $request->user()->rutinaActiva()->with([
         'dias.ejercicios.ejercicio',
@@ -26,8 +26,38 @@ class RutinaController extends Controller
         },
     ])->first();
 
+    if ($rutina) {
+        $this->filtrarRecomendacionesVisibles($rutina);
+    }
+
     return Inertia::render('rutina/Mostrar', [
         'rutina' => $rutina,
     ]);
+}
+
+/**
+ * Una recomendación pendiente (Sobrecarga) siempre se muestra hasta que
+ * el usuario decide. Una recomendación ya aplicada (Fatiga, Estancamiento,
+ * Progresión positiva) solo se muestra mientras siga siendo del bloque
+ * actual de la rutina — al avanzar de bloque, deja de mostrarse sola,
+ * sin necesitar ningún proceso aparte que la "borre".
+ */
+private function filtrarRecomendacionesVisibles(\App\Models\Rutina $rutina): void
+{
+    $bloqueActual = $rutina->bloque_actual;
+
+    foreach ($rutina->dias as $dia) {
+        foreach ($dia->ejercicios as $ejercicioRutina) {
+            $visibles = $ejercicioRutina->recomendaciones->filter(function ($rec) use ($bloqueActual) {
+                if ($rec->estado === 'pendiente') {
+                    return true;
+                }
+
+                return $rec->estado === 'aplicada' && $rec->bloque_generada === $bloqueActual;
+            })->values();
+
+            $ejercicioRutina->setRelation('recomendaciones', $visibles);
+        }
+    }
 }
 }

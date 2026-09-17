@@ -35,20 +35,44 @@ class AnalisisService
         return (($real - $planificado) / $planificado) * 100;
     }
 
-    private function evaluarEstancamiento(EjercicioRutina $ejercicioRutina, int $bloqueActual): void
-    {
-        if ($ejercicioRutina->racha_tipo !== 'no_avanzo') {
-            return;
-        }
+   private function evaluarEstancamiento(EjercicioRutina $ejercicioRutina, int $bloqueActual): void
+{
+    if ($ejercicioRutina->racha_tipo !== 'no_avanzo') {
+        return;
+    }
 
-        $ventana = $this->ventanaEstancamiento($ejercicioRutina);
+    $ventana = $this->ventanaEstancamiento($ejercicioRutina);
 
-        if ($ejercicioRutina->racha_actual < $ventana) {
-            return;
-        }
+    if ($ejercicioRutina->racha_actual < $ventana) {
+        return;
+    }
 
-        if ($this->tuvoRecomendacionRecientemente($ejercicioRutina, 'estancamiento', $bloqueActual)) {
-            return;
+    if ($this->tuvoRecomendacionRecientemente($ejercicioRutina, 'estancamiento', $bloqueActual)) {
+        return;
+    }
+
+    // Corrección: en vez de subir la meta (lo que empeoraría el
+    // estancamiento), se BAJA 1 rep — un objetivo más alcanzable,
+    // acorde al esfuerzo real que el usuario ya viene demostrando.
+    if ($ejercicioRutina->fase_progresion === 'reps') {
+        $nuevaMeta = max(1, $ejercicioRutina->reps_objetivo - 1);
+        $metaAnterior = $ejercicioRutina->reps_objetivo;
+        $ejercicioRutina->reps_objetivo = $nuevaMeta;
+        $ejercicioRutina->save();
+
+        Recomendacion::create([
+            'ejercicio_rutina_id' => $ejercicioRutina->id,
+            'regla' => 'estancamiento',
+            'estado' => 'aplicada',
+            'bloque_generada' => $bloqueActual,
+            'explicacion' => "Llevás {$ejercicioRutina->racha_actual} bloques seguidos sin llegar a {$metaAnterior} reps — bajamos la meta a {$nuevaMeta}, un objetivo más alcanzable con tu esfuerzo actual.",
+        ]);
+    } else {
+        // Fase de peso (Fuerza): bajamos el peso 5%, mismas reps fijas.
+        $pesoAnterior = $ejercicioRutina->peso_actual_kg;
+        if ($pesoAnterior) {
+            $ejercicioRutina->peso_actual_kg = round($pesoAnterior * 0.95, 2);
+            $ejercicioRutina->save();
         }
 
         Recomendacion::create([
@@ -56,40 +80,37 @@ class AnalisisService
             'regla' => 'estancamiento',
             'estado' => 'aplicada',
             'bloque_generada' => $bloqueActual,
-            'aplicada_hasta_bloque' => $bloqueActual + 1,
-            'explicacion' => "Llevás {$ejercicioRutina->racha_actual} bloques seguidos sin avanzar en este ejercicio — aplicamos un incremento manual para romper el estancamiento.",
+            'explicacion' => "Llevás {$ejercicioRutina->racha_actual} bloques seguidos sin completar tus reps con {$pesoAnterior} kg — bajamos el peso a {$ejercicioRutina->peso_actual_kg} kg.",
         ]);
+    }
+}
 
-        $this->progresion->incrementoManual($ejercicioRutina);
+   private function evaluarProgresionPositiva(EjercicioRutina $ejercicioRutina, int $bloqueActual): void
+{
+    if ($ejercicioRutina->racha_tipo !== 'avanzo') {
+        return;
     }
 
-    private function evaluarProgresionPositiva(EjercicioRutina $ejercicioRutina, int $bloqueActual): void
-    {
-        if ($ejercicioRutina->racha_tipo !== 'avanzo') {
-            return;
-        }
+    $ventana = $this->ventanaProgresionPositiva($ejercicioRutina);
 
-        $ventana = $this->ventanaProgresionPositiva($ejercicioRutina);
-
-        if ($ejercicioRutina->racha_actual < $ventana) {
-            return;
-        }
-
-        if ($this->tuvoRecomendacionRecientemente($ejercicioRutina, 'progresion_positiva', $bloqueActual)) {
-            return;
-        }
-
-        Recomendacion::create([
-            'ejercicio_rutina_id' => $ejercicioRutina->id,
-            'regla' => 'progresion_positiva',
-            'estado' => 'aplicada',
-            'bloque_generada' => $bloqueActual,
-            'aplicada_hasta_bloque' => $bloqueActual + 1,
-            'explicacion' => "Llevás {$ejercicioRutina->racha_actual} bloques seguidos avanzando fácil — aplicamos un incremento extra, por encima de la progresión normal.",
-        ]);
-
-        $this->progresion->incrementoManual($ejercicioRutina);
+    if ($ejercicioRutina->racha_actual < $ventana) {
+        return;
     }
+
+    if ($this->tuvoRecomendacionRecientemente($ejercicioRutina, 'progresion_positiva', $bloqueActual)) {
+        return;
+    }
+
+    // Ya no aplica incremento extra — solo reconoce el avance,
+    // la progresión normal de esta misma sesión ya es suficiente.
+    Recomendacion::create([
+        'ejercicio_rutina_id' => $ejercicioRutina->id,
+        'regla' => 'progresion_positiva',
+        'estado' => 'aplicada',
+        'bloque_generada' => $bloqueActual,
+        'explicacion' => "Llevás {$ejercicioRutina->racha_actual} bloques seguidos avanzando con facilidad — ¡vas muy bien en este ejercicio!",
+    ]);
+}
 
     private function evaluarFatiga(EjercicioRutina $ejercicioRutina, int $bloqueActual, array $seriesDeSesion, ?float $exceso): void
     {

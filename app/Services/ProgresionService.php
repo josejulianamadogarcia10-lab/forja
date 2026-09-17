@@ -19,20 +19,17 @@ class ProgresionService
 
         $avanzo = true;
 
-        foreach ($seriesRegistradas as $serie) {
-            if (!$serie->completada) {
-                $avanzo = false;
-                break;
-            }
+       foreach ($seriesRegistradas as $serie) {
+    if (!$serie->completada) {
+        $avanzo = false;
+        break;
+    }
 
-            if ($ejercicioRutina->fase_progresion === 'reps') {
-                if ($serie->reps_reales < $ejercicioRutina->reps_objetivo) {
-                    $avanzo = false;
-                    break;
-                }
-            }
-        }
-
+    if ($serie->reps_reales < $ejercicioRutina->reps_objetivo) {
+        $avanzo = false;
+        break;
+    }
+}
         $ejercicioRutina->avanzo_ultima_vez = $avanzo;
 
         $tipoActual = $avanzo ? 'avanzo' : 'no_avanzo';
