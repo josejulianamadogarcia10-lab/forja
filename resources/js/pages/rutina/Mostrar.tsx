@@ -53,10 +53,10 @@ export default function Mostrar({ rutina }: Props) {
             <>
                 <Head title="Mi rutina" />
                 <div className="p-6">
-                    <h1 className="text-2xl font-bold mb-4">Todavía no tenés una rutina activa</h1>
+                    <h1 className="text-2xl font-bold mb-4 text-forja-text">Todavía no tenés una rutina activa</h1>
                     <Link
                         href="/rutina/configurar"
-                        className="bg-blue-600 text-white px-4 py-2 rounded"
+                        className="bg-forja-primary text-white px-4 py-2 rounded hover:bg-forja-accent"
                     >
                         Configurar mi rutina →
                     </Link>
@@ -78,14 +78,14 @@ export default function Mostrar({ rutina }: Props) {
             <Head title="Mi rutina" />
             <div className="p-6 max-w-4xl">
                 <div className="flex items-center justify-between mb-2">
-                    <h1 className="text-2xl font-bold">Tu rutina</h1>
-                    <span className="text-sm bg-gray-100 px-3 py-1 rounded">
+                    <h1 className="text-2xl font-bold text-forja-text">Tu rutina</h1>
+                    <span className="text-sm bg-forja-card text-forja-text border border-forja-muted px-3 py-1 rounded">
                         {rutina.tipo === 'fase1' ? 'Fase 1 — Adaptación' : 'Fase 2'} · Bloque {rutina.bloque_actual}
                     </span>
                 </div>
 
                 {rutina.tipo === 'fase1' && (
-                    <div className="bg-yellow-50 border border-yellow-200 rounded p-3 mb-6 text-sm">
+                    <div className="bg-forja-accent/10 border border-forja-accent rounded p-3 mb-6 text-sm text-forja-text">
                         Estás en la fase de Adaptación Anatómica — series y reps fijas,
                         peso ligero, sin progresión todavía. Al completar el bloque 6,
                         pasás automáticamente a tu objetivo elegido.
@@ -99,49 +99,56 @@ export default function Mostrar({ rutina }: Props) {
                         );
 
                         return (
-                            <div key={dia.id} className="border rounded-lg p-4">
-                                <h2 className="text-lg font-semibold mb-3">{dia.nombre}</h2>
+                            <div key={dia.id} className="border border-forja-muted rounded-lg p-4 bg-forja-card">
+                                <h2 className="text-lg font-semibold mb-3 text-forja-text">{dia.nombre}</h2>
 
                                 {dia.ejercicios.length === 0 ? (
-                                    <p className="text-gray-400 text-sm">
+                                    <p className="text-forja-muted text-sm">
                                         Sin ejercicios asignados todavía — el catálogo no tiene
                                         ejercicios para este grupo muscular.
                                     </p>
                                 ) : (
                                     <table className="w-full text-sm">
                                         <thead>
-                                            <tr className="text-left text-gray-500 border-b">
+                                            <tr className="text-left text-forja-muted border-b border-forja-muted">
                                                 <th className="pb-2">Ejercicio</th>
-                                                <th className="pb-2">Series</th>
-                                                <th className="pb-2">Reps objetivo</th>
-                                                <th className="pb-2">Peso</th>
-                                                <th className="pb-2">Fase</th>
+                                                <th className="pb-2 text-center">Series</th>
+                                                <th className="pb-2 text-center">Reps objetivo</th>
+                                                <th className="pb-2 text-center">Peso</th>
+                                                <th className="pb-2 text-center">Fase</th>
                                                 <th className="pb-2"></th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {dia.ejercicios.map((er) => (
-                                                <tr key={er.id} className="border-b last:border-0">
-                                                    <td className="py-2">{er.ejercicio.nombre}</td>
-                                                    <td className="py-2">{er.series}</td>
-                                                    <td className="py-2">{er.reps_objetivo}</td>
-                                                    <td className="py-2">
+                                                <tr key={er.id} className="border-b border-forja-muted/40 last:border-0">
+                                                    <td className="py-2 text-forja-text">{er.ejercicio.nombre}</td>
+                                                    <td className="py-2 text-center text-forja-text">{er.series}</td>
+                                                    <td className="py-2 text-center text-forja-text">{er.reps_objetivo}</td>
+                                                    <td className="py-2 text-center text-forja-text">
                                                         {er.peso_actual_kg ? `${er.peso_actual_kg} kg` : '—'}
                                                     </td>
-                                                   <td className="py-2">
-    <span className="text-xs bg-gray-100 px-2 py-0.5 rounded">
-        {er.fase_progresion}
-    </span>
-</td>
-
-<td className="py-2">
-    <Link href={`/ejercicios-rutina/${er.id}/sustituir`} className="text-blue-600 text-xs mr-2">
-        Sustituir
-    </Link>
-    <Link href={`/ejercicios-rutina/${er.id}/reubicar`} className="text-purple-600 text-xs">
-        Mover
-    </Link>
-</td>
+                                                    <td className="py-2 text-center">
+                                                        <span className="text-xs bg-forja-bg border border-forja-muted text-forja-muted px-2 py-0.5 rounded">
+                                                            {er.fase_progresion}
+                                                        </span>
+                                                    </td>
+                                                    <td className="py-2">
+                                                        <div className="flex gap-2 justify-end">
+                                                            <Link
+                                                                href={`/ejercicios-rutina/${er.id}/sustituir`}
+                                                                className="text-xs bg-forja-primary/15 text-forja-primary border border-forja-primary/40 px-2 py-1 rounded hover:bg-forja-primary/25"
+                                                            >
+                                                                Sustituir
+                                                            </Link>
+                                                            <Link
+                                                                href={`/ejercicios-rutina/${er.id}/reubicar`}
+                                                                className="text-xs bg-forja-accent/15 text-forja-accent border border-forja-accent/40 px-2 py-1 rounded hover:bg-forja-accent/25"
+                                                            >
+                                                                Mover
+                                                            </Link>
+                                                        </div>
+                                                    </td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -155,34 +162,34 @@ export default function Mostrar({ rutina }: Props) {
                                                 key={alerta.id}
                                                 className={`rounded p-3 text-sm border ${
                                                     alerta.estado === 'pendiente'
-                                                        ? 'bg-orange-50 border-orange-300'
-                                                        : 'bg-blue-50 border-blue-200'
+                                                        ? 'bg-forja-warning/10 border-forja-warning'
+                                                        : 'bg-forja-primary/10 border-forja-primary/40'
                                                 }`}
                                             >
                                                 <div className="flex items-center justify-between">
-                                                    <span className="font-medium">
+                                                    <span className="font-medium text-forja-text">
                                                         {alerta.estado === 'pendiente' ? '⚠ ' : '✓ '}
                                                         {nombreRegla[alerta.regla]} — {alerta.ejercicioNombre}
                                                     </span>
                                                     {alerta.estado === 'aplicada' && (
-                                                          <span className="text-xs text-blue-600">
-                                                             {alerta.regla === 'sobrecarga' ? 'Descarga aplicada' : 'Aplicada automáticamente'}
-                                                          </span>
-                                               )}
+                                                        <span className="text-xs text-forja-primary">
+                                                            {alerta.regla === 'sobrecarga' ? 'Descarga aplicada' : 'Aplicada automáticamente'}
+                                                        </span>
+                                                    )}
                                                 </div>
-                                                <p className="text-gray-600 mt-1">{alerta.explicacion}</p>
+                                                <p className="text-forja-muted mt-1">{alerta.explicacion}</p>
 
                                                 {alerta.estado === 'pendiente' && (
                                                     <div className="flex gap-2 mt-2">
                                                         <button
                                                             onClick={() => aplicarRecomendacion(alerta.id)}
-                                                            className="bg-orange-600 text-white px-3 py-1 rounded text-xs"
+                                                            className="bg-forja-warning text-forja-bg font-medium px-3 py-1 rounded text-xs hover:brightness-110"
                                                         >
                                                             Aplicar descarga
                                                         </button>
                                                         <button
                                                             onClick={() => posponerRecomendacion(alerta.id)}
-                                                            className="border border-gray-300 px-3 py-1 rounded text-xs"
+                                                            className="border border-forja-muted text-forja-text px-3 py-1 rounded text-xs hover:bg-forja-bg"
                                                         >
                                                             Posponer
                                                         </button>
@@ -195,7 +202,7 @@ export default function Mostrar({ rutina }: Props) {
 
                                 <button
                                     onClick={() => router.post(`/sesion/${dia.id}/crear`)}
-                                    className="mt-3 bg-green-600 text-white px-4 py-2 rounded text-sm"
+                                    className="mt-3 bg-forja-primary text-white px-4 py-2 rounded text-sm hover:bg-forja-accent"
                                 >
                                     Comenzar entrenamiento →
                                 </button>

@@ -1,14 +1,13 @@
-import { Head, router } from '@inertiajs/react';
-import { useState } from 'react';
+import { Head, Link, router } from '@inertiajs/react';import { useState } from 'react';
 import axios from 'axios';
+
 const LB_A_KG = 0.45359237;
 const KG_A_LB = 2.2046226218;
 
 const redondearSugerencia = (valor: number, unidad: 'kg' | 'lb'): number => {
-    const salto = unidad === 'kg' ? 0.5 : 1; // saltos típicos de disco: 0.5kg o 1lb
+    const salto = unidad === 'kg' ? 0.5 : 1;
     return Math.round(valor / salto) * salto;
 };
-
 
 interface Ejercicio {
     nombre: string;
@@ -46,25 +45,29 @@ interface SerieInput {
     guardada: boolean;
 }
 
+// Clase compartida para todos los inputs numéricos: quita las flechas
+// nativas del navegador y aplica la paleta FORJA.
+const inputClase =
+    'border border-forja-muted bg-forja-bg text-forja-text rounded p-1 text-sm w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none';
+
 export default function Registrar({ sesion, dia, unidadPreferida }: Props) {
-    // Estado local: por cada ejercicio, un arreglo de series según su número planeado
-const [series, setSeries] = useState<Record<number, SerieInput[]>>(() => {
-    const inicial: Record<number, SerieInput[]> = {};
-    dia.ejercicios.forEach((er) => {
-        const pesoMostrado = er.peso_actual_kg
-    ? unidadPreferida === 'lb'
-        ? String(redondearSugerencia(er.peso_actual_kg * KG_A_LB, 'lb'))
-        : String(redondearSugerencia(er.peso_actual_kg, 'kg'))
-    : '';
-        inicial[er.id] = Array.from({ length: er.series }, () => ({
-            peso_kg: pesoMostrado,
-            reps_reales: '',
-            rpe: '',
-            guardada: false,
-        }));
+    const [series, setSeries] = useState<Record<number, SerieInput[]>>(() => {
+        const inicial: Record<number, SerieInput[]> = {};
+        dia.ejercicios.forEach((er) => {
+            const pesoMostrado = er.peso_actual_kg
+                ? unidadPreferida === 'lb'
+                    ? String(redondearSugerencia(er.peso_actual_kg * KG_A_LB, 'lb'))
+                    : String(redondearSugerencia(er.peso_actual_kg, 'kg'))
+                : '';
+            inicial[er.id] = Array.from({ length: er.series }, () => ({
+                peso_kg: pesoMostrado,
+                reps_reales: '',
+                rpe: '',
+                guardada: false,
+            }));
+        });
+        return inicial;
     });
-    return inicial;
-});
 
     const [finalizando, setFinalizando] = useState(false);
 
@@ -86,22 +89,22 @@ const [series, setSeries] = useState<Record<number, SerieInput[]>>(() => {
     };
 
     const guardarSerie = async (ejercicioRutinaId: number, indice: number) => {
-    const serie = series[ejercicioRutinaId][indice];
+        const serie = series[ejercicioRutinaId][indice];
 
-    if (!serie.peso_kg || !serie.reps_reales || !serie.rpe) {
-        return;
-    }
+        if (!serie.peso_kg || !serie.reps_reales || !serie.rpe) {
+            return;
+        }
 
-    const pesoIngresado = parseFloat(serie.peso_kg);
-    const pesoKgCanonico = unidadPreferida === 'lb' ? pesoIngresado * LB_A_KG : pesoIngresado;
+        const pesoIngresado = parseFloat(serie.peso_kg);
+        const pesoKgCanonico = unidadPreferida === 'lb' ? pesoIngresado * LB_A_KG : pesoIngresado;
 
-    await axios.post(`/sesion/${sesion.id}/serie`, {
-        ejercicio_rutina_id: ejercicioRutinaId,
-        numero_serie: indice + 1,
-        peso_kg: pesoKgCanonico, // siempre exacto en kg, sin redondear
-        reps_reales: parseInt(serie.reps_reales),
-        rpe: parseInt(serie.rpe),
-    });
+        await axios.post(`/sesion/${sesion.id}/serie`, {
+            ejercicio_rutina_id: ejercicioRutinaId,
+            numero_serie: indice + 1,
+            peso_kg: pesoKgCanonico,
+            reps_reales: parseInt(serie.reps_reales),
+            rpe: parseInt(serie.rpe),
+        });
 
         setSeries((prev) => {
             const copia = { ...prev };
@@ -120,31 +123,31 @@ const [series, setSeries] = useState<Record<number, SerieInput[]>>(() => {
         <>
             <Head title={`Registrar — ${dia.nombre}`} />
             <div className="p-6 max-w-3xl">
-                <h1 className="text-2xl font-bold mb-1">{dia.nombre}</h1>
-                <p className="text-sm text-gray-500 mb-6">
+                <h1 className="text-2xl font-bold mb-1 text-forja-text">{dia.nombre}</h1>
+                <p className="text-sm text-forja-muted mb-6">
                     Registrá cada serie. El sistema evalúa tu progreso al finalizar.
                 </p>
 
                 <div className="space-y-6">
                     {dia.ejercicios.map((er) => (
-                        <div key={er.id} className="border rounded-lg p-4">
-                           <h3 className="font-semibold mb-1">{er.ejercicio.nombre}</h3>
-<p className="text-xs text-gray-500 mb-3">
-    Objetivo: {er.reps_objetivo} reps · fase: {er.fase_progresion}
-    {er.peso_actual_kg && ` · peso sugerido: ${er.peso_actual_kg} kg`}
-</p>
+                        <div key={er.id} className="border border-forja-muted rounded-lg p-4 bg-forja-card">
+                            <h3 className="font-semibold mb-1 text-forja-text">{er.ejercicio.nombre}</h3>
+                            <p className="text-xs text-forja-muted mb-3">
+                                Objetivo: {er.reps_objetivo} reps · fase: {er.fase_progresion}
+                                {er.peso_actual_kg && ` · peso sugerido: ${er.peso_actual_kg} kg`}
+                            </p>
 
-                            <div className="grid grid-cols-5 gap-2 text-xs text-gray-500 mb-1">
+                            <div className="grid grid-cols-5 gap-2 text-xs text-forja-muted mb-1 text-center">
                                 <div>Serie</div>
-                             <div>Peso ({unidadPreferida})</div>
+                                <div>Peso ({unidadPreferida})</div>
                                 <div>Reps sugeridas</div>
                                 <div>Reps reales</div>
                                 <div>RPE</div>
                             </div>
 
                             {series[er.id].map((serie, indice) => (
-                                <div key={indice} className="grid grid-cols-5 gap-2 mb-2 items-center">
-                                    <div className="text-sm">{indice + 1}</div>
+                                <div key={indice} className="grid grid-cols-5 gap-2 mb-2 items-center text-center">
+                                    <div className="text-sm text-forja-text">{indice + 1}</div>
                                     <input
                                         type="number"
                                         value={serie.peso_kg}
@@ -152,9 +155,9 @@ const [series, setSeries] = useState<Record<number, SerieInput[]>>(() => {
                                             actualizarCampo(er.id, indice, 'peso_kg', e.target.value)
                                         }
                                         onBlur={() => guardarSerie(er.id, indice)}
-                                        className="border rounded p-1 text-sm"
+                                        className={inputClase}
                                     />
-                                    <div className="text-sm text-gray-400 self-center">
+                                    <div className="text-sm text-forja-muted">
                                         {er.reps_objetivo}
                                     </div>
                                     <input
@@ -164,7 +167,7 @@ const [series, setSeries] = useState<Record<number, SerieInput[]>>(() => {
                                             actualizarCampo(er.id, indice, 'reps_reales', e.target.value)
                                         }
                                         onBlur={() => guardarSerie(er.id, indice)}
-                                        className="border rounded p-1 text-sm"
+                                        className={inputClase}
                                     />
                                     <input
                                         type="number"
@@ -175,10 +178,10 @@ const [series, setSeries] = useState<Record<number, SerieInput[]>>(() => {
                                             actualizarCampo(er.id, indice, 'rpe', e.target.value)
                                         }
                                         onBlur={() => guardarSerie(er.id, indice)}
-                                        className="border rounded p-1 text-sm"
+                                        className={inputClase}
                                     />
                                     {serie.guardada && (
-                                        <span className="text-green-600 text-xs">✓ guardada</span>
+                                        <span className="text-forja-success text-xs col-span-5">✓ guardada</span>
                                     )}
                                 </div>
                             ))}
@@ -186,13 +189,21 @@ const [series, setSeries] = useState<Record<number, SerieInput[]>>(() => {
                     ))}
                 </div>
 
-                <button
-                    onClick={finalizarSesion}
-                    disabled={finalizando}
-                    className="mt-6 bg-blue-600 text-white px-6 py-2 rounded"
-                >
-                    Finalizar y guardar sesión
-                </button>
+               <div className="flex gap-2">
+    <button
+        onClick={finalizarSesion}
+        disabled={finalizando}
+        className="mt-6 bg-forja-primary text-white px-6 py-2 rounded hover:bg-forja-accent disabled:opacity-50"
+    >
+        Finalizar y guardar sesión
+    </button>
+    <Link
+        href="/rutina"
+        className="mt-6 border border-forja-muted text-forja-text px-6 py-2 rounded text-center hover:bg-forja-card"
+    >
+        Cancelar
+    </Link>
+</div>
             </div>
         </>
     );

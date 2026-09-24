@@ -33,10 +33,10 @@ export default function Dashboard({ metricas, periodoActual }: Props) {
             <>
                 <Head title="Dashboard" />
                 <div className="p-6">
-                    <h1 className="text-2xl font-bold mb-4">Todavía no tenés una rutina activa</h1>
+                    <h1 className="text-2xl font-bold mb-4 text-forja-text">Todavía no tenés una rutina activa</h1>
                     <Link
                         href="/rutina/configurar"
-                        className="bg-blue-600 text-white px-4 py-2 rounded"
+                        className="bg-forja-primary text-white px-4 py-2 rounded hover:bg-forja-accent"
                     >
                         Configurar mi rutina →
                     </Link>
@@ -45,67 +45,67 @@ export default function Dashboard({ metricas, periodoActual }: Props) {
         );
     }
 
-   return (
+    return (
         <>
             <Head title="Dashboard" />
             <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
-                    <h1 className="text-2xl font-bold">Tu progreso</h1>
+                    <h1 className="text-2xl font-bold text-forja-text">Tu progreso</h1>
                     <div className="flex items-center gap-2">
                         <select
                             value={periodoActual}
                             onChange={(e) => cambiarPeriodo(e.target.value)}
-                            className="border rounded p-2 text-sm"
+                            className="border border-forja-muted bg-forja-card text-forja-text rounded p-2 text-sm"
                         >
                             <option value="7">Últimos 7 días</option>
                             <option value="30">Últimos 30 días</option>
                             <option value="todo">Todo el historial</option>
                         </select>
-                        <span className="text-sm bg-gray-100 px-3 py-1 rounded">
+                        <span className="text-sm bg-forja-card text-forja-text border border-forja-muted px-3 py-1 rounded">
                             {nombreObjetivo[metricas.objetivo]} · Bloque {metricas.bloque_actual}
                         </span>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div className="border rounded-lg p-4">
-                        <div className="text-xs text-gray-500 uppercase">Volumen total</div>
-                        <div className="text-2xl font-bold mt-1">{metricas.volumen_total_reps}</div>
-                        <div className="text-xs text-gray-400">repeticiones</div>
+                    <div className="border border-forja-muted rounded-lg p-4">
+                        <div className="text-xs text-forja-muted uppercase">Volumen total</div>
+                        <div className="text-2xl font-bold mt-1 text-forja-text">{metricas.volumen_total_reps}</div>
+                        <div className="text-xs text-forja-muted">repeticiones</div>
                     </div>
 
-                    <div className="border rounded-lg p-4">
-                        <div className="text-xs text-gray-500 uppercase">Carga acumulada</div>
-                        <div className="text-2xl font-bold mt-1">{metricas.carga_acumulada_kg}</div>
-                        <div className="text-xs text-gray-400">kg totales</div>
+                    <div className="border border-forja-muted rounded-lg p-4">
+                        <div className="text-xs text-forja-muted uppercase">Carga acumulada</div>
+                        <div className="text-2xl font-bold mt-1 text-forja-text">{metricas.carga_acumulada_kg}</div>
+                        <div className="text-xs text-forja-muted">kg totales</div>
                     </div>
 
-                    <div className="border rounded-lg p-4">
-                        <div className="text-xs text-gray-500 uppercase">RPE promedio</div>
-                        <div className="text-2xl font-bold mt-1">
+                    <div className="border border-forja-muted rounded-lg p-4">
+                        <div className="text-xs text-forja-muted uppercase">RPE promedio</div>
+                        <div className="text-2xl font-bold mt-1 text-forja-text">
                             {metricas.rpe_promedio ?? '—'}
                         </div>
-                        <div className="text-xs text-gray-400">esfuerzo percibido</div>
+                        <div className="text-xs text-forja-muted">esfuerzo percibido</div>
                     </div>
 
-                    <div className="border rounded-lg p-4">
-                        <div className="text-xs text-gray-500 uppercase">Sesiones</div>
-                        <div className="text-2xl font-bold mt-1">{metricas.sesiones_finalizadas}</div>
-                        <div className="text-xs text-gray-400">finalizadas</div>
+                    <div className="border border-forja-muted rounded-lg p-4">
+                        <div className="text-xs text-forja-muted uppercase">Sesiones</div>
+                        <div className="text-2xl font-bold mt-1 text-forja-text">{metricas.sesiones_finalizadas}</div>
+                        <div className="text-xs text-forja-muted">finalizadas</div>
                     </div>
 
-                    <div className="border rounded-lg p-4">
-                        <div className="text-xs text-gray-500 uppercase">Cumplimiento</div>
-                        <div className="text-2xl font-bold mt-1">
+                    <div className="border border-forja-muted rounded-lg p-4">
+                        <div className="text-xs text-forja-muted uppercase">Cumplimiento</div>
+                        <div className="text-2xl font-bold mt-1 text-forja-text">
                             {metricas.cumplimiento_promedio ?? '—'}%
                         </div>
-                        <div className="text-xs text-gray-400">promedio</div>
+                        <div className="text-xs text-forja-muted">promedio</div>
                     </div>
 
-                    <div className="border rounded-lg p-4">
-                        <div className="text-xs text-gray-500 uppercase">Mejor racha</div>
-                        <div className="text-2xl font-bold mt-1">{metricas.racha_actual_maxima}</div>
-                        <div className="text-xs text-gray-400">bloques avanzando</div>
+                    <div className="border border-forja-muted rounded-lg p-4">
+                        <div className="text-xs text-forja-muted uppercase">Mejor racha</div>
+                        <div className="text-2xl font-bold mt-1 text-forja-text">{metricas.racha_actual_maxima}</div>
+                        <div className="text-xs text-forja-muted">bloques avanzando</div>
                     </div>
                 </div>
             </div>
@@ -121,4 +121,3 @@ Dashboard.layout = {
         },
     ],
 };
-

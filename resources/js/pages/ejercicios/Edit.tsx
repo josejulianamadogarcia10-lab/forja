@@ -1,4 +1,4 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
 interface Opcion {
@@ -47,41 +47,43 @@ export default function Edit({ ejercicio, patronesMovimiento, tiposEquipo, muscu
     const tamanoPreview = musculos.find((m) => m.id === Number(data.musculo_principal_id))?.tamano ?? '';
     const complejidadPreview = tiposEquipo.find((t) => t.id === Number(data.tipo_equipo_id))?.complejidad ?? '';
 
+    const inputClase = 'border border-forja-muted bg-forja-card text-forja-text rounded w-full p-2';
+
     return (
         <>
             <Head title="Editar ejercicio" />
             <div className="p-6 max-w-xl">
-                <h1 className="text-2xl font-bold mb-4">Editar ejercicio</h1>
+                <h1 className="text-2xl font-bold mb-4 text-forja-text">Editar ejercicio</h1>
 
                 <form onSubmit={submit} className="space-y-4">
                     <div>
-                        <label className="block mb-1">Nombre</label>
+                        <label className="block mb-1 text-forja-text">Nombre</label>
                         <input
                             type="text"
                             value={data.nombre}
                             onChange={(e) => setData('nombre', e.target.value)}
-                            className="border rounded w-full p-2"
+                            className={inputClase}
                         />
-                        {errors.nombre && <p className="text-red-600 text-sm">{errors.nombre}</p>}
+                        {errors.nombre && <p className="text-forja-danger text-sm">{errors.nombre}</p>}
                     </div>
 
                     <div>
-                        <label className="block mb-1">Grupo muscular</label>
+                        <label className="block mb-1 text-forja-text">Grupo muscular</label>
                         <input
                             type="text"
                             value={data.grupo_muscular}
                             onChange={(e) => setData('grupo_muscular', e.target.value)}
-                            className="border rounded w-full p-2"
+                            className={inputClase}
                         />
-                        {errors.grupo_muscular && <p className="text-red-600 text-sm">{errors.grupo_muscular}</p>}
+                        {errors.grupo_muscular && <p className="text-forja-danger text-sm">{errors.grupo_muscular}</p>}
                     </div>
 
                     <div>
-                        <label className="block mb-1">Patrón de movimiento</label>
+                        <label className="block mb-1 text-forja-text">Patrón de movimiento</label>
                         <select
                             value={data.patron_movimiento_id}
                             onChange={(e) => setData('patron_movimiento_id', e.target.value)}
-                            className="border rounded w-full p-2"
+                            className={inputClase}
                         >
                             <option value="">Seleccionar...</option>
                             {patronesMovimiento.map((p) => (
@@ -91,11 +93,11 @@ export default function Edit({ ejercicio, patronesMovimiento, tiposEquipo, muscu
                     </div>
 
                     <div>
-                        <label className="block mb-1">Equipo</label>
+                        <label className="block mb-1 text-forja-text">Equipo</label>
                         <select
                             value={data.tipo_equipo_id}
                             onChange={(e) => setData('tipo_equipo_id', e.target.value)}
-                            className="border rounded w-full p-2"
+                            className={inputClase}
                         >
                             <option value="">Seleccionar...</option>
                             {tiposEquipo.map((t) => (
@@ -103,18 +105,18 @@ export default function Edit({ ejercicio, patronesMovimiento, tiposEquipo, muscu
                             ))}
                         </select>
                         {complejidadPreview && (
-                            <p className="text-sm text-gray-500 mt-1">
-                                Complejidad autocompletada: <strong>{complejidadPreview}</strong>
+                            <p className="text-sm text-forja-muted mt-1">
+                                Complejidad autocompletada: <strong className="text-forja-text">{complejidadPreview}</strong>
                             </p>
                         )}
                     </div>
 
                     <div>
-                        <label className="block mb-1">Músculo principal</label>
+                        <label className="block mb-1 text-forja-text">Músculo principal</label>
                         <select
                             value={data.musculo_principal_id}
                             onChange={(e) => setData('musculo_principal_id', e.target.value)}
-                            className="border rounded w-full p-2"
+                            className={inputClase}
                         >
                             <option value="">Seleccionar...</option>
                             {musculos.map((m) => (
@@ -122,19 +124,27 @@ export default function Edit({ ejercicio, patronesMovimiento, tiposEquipo, muscu
                             ))}
                         </select>
                         {tamanoPreview && (
-                            <p className="text-sm text-gray-500 mt-1">
-                                Tamaño autocompletado: <strong>{tamanoPreview}</strong>
+                            <p className="text-sm text-forja-muted mt-1">
+                                Tamaño autocompletado: <strong className="text-forja-text">{tamanoPreview}</strong>
                             </p>
                         )}
                     </div>
 
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="bg-blue-600 text-white px-4 py-2 rounded"
-                    >
-                        Guardar cambios
-                    </button>
+                  <div className="flex gap-2">
+    <button
+        type="submit"
+        disabled={processing}
+        className="bg-forja-primary text-white px-4 py-2 rounded hover:bg-forja-accent disabled:opacity-50"
+    >
+        Guardar cambios
+    </button>
+    <Link
+        href="/ejercicios"
+        className="border border-forja-muted text-forja-text px-4 py-2 rounded hover:bg-forja-card"
+    >
+        Cancelar
+    </Link>
+</div>
                 </form>
             </div>
         </>

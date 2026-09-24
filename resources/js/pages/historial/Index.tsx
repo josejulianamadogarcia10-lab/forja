@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 
 interface Ejercicio {
@@ -49,7 +49,6 @@ export default function Index({ sesiones }: Props) {
         });
     };
 
-    // Agrupa las series de una sesión por ejercicio, para mostrarlas juntas
     const agruparPorEjercicio = (series: Serie[]) => {
         const grupos: Record<string, Serie[]> = {};
         series.forEach((serie) => {
@@ -64,10 +63,15 @@ export default function Index({ sesiones }: Props) {
         <>
             <Head title="Historial de entrenamiento" />
             <div className="p-6 max-w-4xl">
-                <h1 className="text-2xl font-bold mb-6">Historial de entrenamiento</h1>
+                <Link href="/rutina" className="text-forja-primary text-sm hover:text-forja-accent">
+    ← Volver a mi rutina
+</Link>
+
+
+                <h1 className="text-2xl font-bold mb-6 text-forja-text">Historial de entrenamiento</h1>
 
                 {sesiones.length === 0 ? (
-                    <p className="text-gray-500">Todavía no finalizaste ninguna sesión.</p>
+                    <p className="text-forja-muted">Todavía no finalizaste ninguna sesión.</p>
                 ) : (
                     <div className="space-y-3">
                         {sesiones.map((sesion) => {
@@ -75,33 +79,33 @@ export default function Index({ sesiones }: Props) {
                             const grupos = agruparPorEjercicio(sesion.series);
 
                             return (
-                                <div key={sesion.id} className="border rounded-lg overflow-hidden">
+                                <div key={sesion.id} className="border border-forja-muted rounded-lg overflow-hidden bg-forja-card">
                                     <button
                                         onClick={() => setExpandida(estaExpandida ? null : sesion.id)}
-                                        className="w-full text-left p-4 flex items-center justify-between hover:bg-gray-50"
+                                        className="w-full text-left p-4 flex items-center justify-between hover:bg-forja-bg"
                                     >
                                         <div>
-                                            <div className="font-medium">{sesion.dia_rutina.nombre}</div>
-                                            <div className="text-xs text-gray-500">
+                                            <div className="font-medium text-forja-text">{sesion.dia_rutina.nombre}</div>
+                                            <div className="text-xs text-forja-muted">
                                                 {formatearFecha(sesion.finalizada_at)}
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <span className="text-sm bg-gray-100 px-2 py-1 rounded">
+                                            <span className="text-sm bg-forja-bg border border-forja-muted text-forja-text px-2 py-1 rounded">
                                                 {sesion.cumplimiento ?? 0}% cumplimiento
                                             </span>
-                                            <span>{estaExpandida ? '▲' : '▼'}</span>
+                                            <span className="text-forja-muted">{estaExpandida ? '▲' : '▼'}</span>
                                         </div>
                                     </button>
 
                                     {estaExpandida && (
-                                        <div className="border-t p-4 space-y-3">
+                                        <div className="border-t border-forja-muted p-4 space-y-3">
                                             {Object.entries(grupos).map(([nombreEjercicio, series]) => (
                                                 <div key={nombreEjercicio}>
-                                                    <div className="font-medium text-sm mb-1">{nombreEjercicio}</div>
+                                                    <div className="font-medium text-sm mb-1 text-forja-text">{nombreEjercicio}</div>
                                                     <table className="w-full text-xs">
                                                         <thead>
-                                                            <tr className="text-gray-500 text-left">
+                                                            <tr className="text-forja-muted text-left">
                                                                 <th className="pb-1">Serie</th>
                                                                 <th className="pb-1">Peso</th>
                                                                 <th className="pb-1">Reps sugeridas</th>
@@ -112,19 +116,19 @@ export default function Index({ sesiones }: Props) {
                                                         </thead>
                                                         <tbody>
                                                             {series.map((serie) => (
-                                                                <tr key={serie.id} className="border-t">
-                                                                    <td className="py-1">{serie.numero_serie}</td>
-                                                                    <td className="py-1">
+                                                                <tr key={serie.id} className="border-t border-forja-muted/40">
+                                                                    <td className="py-1 text-forja-text">{serie.numero_serie}</td>
+                                                                    <td className="py-1 text-forja-text">
                                                                         {serie.peso_kg ? `${serie.peso_kg} kg` : '—'}
                                                                     </td>
-                                                                    <td className="py-1">{serie.reps_sugeridas}</td>
-                                                                    <td className="py-1">{serie.reps_reales ?? '—'}</td>
-                                                                    <td className="py-1">{serie.rpe ?? '—'}</td>
+                                                                    <td className="py-1 text-forja-text">{serie.reps_sugeridas}</td>
+                                                                    <td className="py-1 text-forja-text">{serie.reps_reales ?? '—'}</td>
+                                                                    <td className="py-1 text-forja-text">{serie.rpe ?? '—'}</td>
                                                                     <td className="py-1">
                                                                         {serie.completada ? (
-                                                                            <span className="text-green-600">✓ Completada</span>
+                                                                            <span className="text-forja-success">✓ Completada</span>
                                                                         ) : (
-                                                                            <span className="text-gray-400">Incompleta</span>
+                                                                            <span className="text-forja-muted">Incompleta</span>
                                                                         )}
                                                                     </td>
                                                                 </tr>

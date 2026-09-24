@@ -16,58 +16,63 @@ export default function Configurar() {
 
     const fuerzaDeshabilitada = data.nivel_experiencia === 'principiante';
 
+    const selectClase =
+        'border border-forja-muted bg-forja-card text-forja-text rounded w-full p-2';
+
     return (
         <>
             <Head title="Configurar rutina" />
             <div className="p-6 max-w-xl">
-                <h1 className="text-2xl font-bold mb-4">Configurá tu rutina</h1>
+                <h1 className="text-2xl font-bold mb-4 text-forja-text">Configurá tu rutina</h1>
 
                 <form onSubmit={submit} className="space-y-6">
                     <div>
-                        <label className="block mb-2 font-medium">Nivel de experiencia</label>
+                        <label className="block mb-2 font-medium text-forja-text">Nivel de experiencia</label>
                         <select
                             value={data.nivel_experiencia}
                             onChange={(e) => setData('nivel_experiencia', e.target.value)}
-                            className="border rounded w-full p-2"
+                            className={selectClase}
                         >
                             <option value="principiante">Principiante</option>
                             <option value="intermedio">Intermedio</option>
                             <option value="avanzado">Avanzado</option>
                         </select>
                         {errors.nivel_experiencia && (
-                            <p className="text-red-600 text-sm mt-1">{errors.nivel_experiencia}</p>
+                            <p className="text-forja-danger text-sm mt-1">{errors.nivel_experiencia}</p>
                         )}
                     </div>
 
                     <div>
-                        <label className="block mb-2 font-medium">Objetivo</label>
+                        <label className="block mb-2 font-medium text-forja-text">Objetivo</label>
                         <div className="grid grid-cols-3 gap-3">
                             <button
                                 type="button"
                                 disabled={false}
                                 onClick={() => setData('objetivo', 'hipertrofia')}
-                                className={`border rounded p-3 text-left ${
-                                    data.objetivo === 'hipertrofia' ? 'border-blue-600 bg-blue-50' : ''
+                                className={`border rounded p-3 text-left text-forja-text ${
+                                    data.objetivo === 'hipertrofia'
+                                        ? 'border-forja-primary bg-forja-primary/15'
+                                        : 'border-forja-muted bg-forja-card hover:bg-forja-bg'
                                 }`}
                             >
                                 <div className="font-medium">Hipertrofia</div>
-                                <div className="text-xs text-gray-500">3–4 series · 8–12 reps · 2–3 min</div>
+                                <div className="text-xs text-forja-muted">3–4 series · 8–12 reps · 2–3 min</div>
                             </button>
 
                             <button
                                 type="button"
                                 disabled={fuerzaDeshabilitada}
                                 onClick={() => !fuerzaDeshabilitada && setData('objetivo', 'fuerza')}
-                                className={`border rounded p-3 text-left ${
+                                className={`border rounded p-3 text-left text-forja-text ${
                                     fuerzaDeshabilitada
-                                        ? 'opacity-40 cursor-not-allowed'
+                                        ? 'opacity-40 cursor-not-allowed border-forja-muted bg-forja-card'
                                         : data.objetivo === 'fuerza'
-                                          ? 'border-blue-600 bg-blue-50'
-                                          : ''
+                                          ? 'border-forja-primary bg-forja-primary/15'
+                                          : 'border-forja-muted bg-forja-card hover:bg-forja-bg'
                                 }`}
                             >
                                 <div className="font-medium">Fuerza</div>
-                                <div className="text-xs text-gray-500">
+                                <div className="text-xs text-forja-muted">
                                     {fuerzaDeshabilitada
                                         ? 'No disponible para Principiante'
                                         : '3–5 series · 3–5 reps · 4–6 min'}
@@ -77,23 +82,25 @@ export default function Configurar() {
                             <button
                                 type="button"
                                 onClick={() => setData('objetivo', 'resistencia')}
-                                className={`border rounded p-3 text-left ${
-                                    data.objetivo === 'resistencia' ? 'border-blue-600 bg-blue-50' : ''
+                                className={`border rounded p-3 text-left text-forja-text ${
+                                    data.objetivo === 'resistencia'
+                                        ? 'border-forja-primary bg-forja-primary/15'
+                                        : 'border-forja-muted bg-forja-card hover:bg-forja-bg'
                                 }`}
                             >
                                 <div className="font-medium">Resistencia muscular</div>
-                                <div className="text-xs text-gray-500">3 series · 15–20 reps · 1.5–2 min</div>
+                                <div className="text-xs text-forja-muted">3 series · 15–20 reps · 1.5–2 min</div>
                             </button>
                         </div>
-                        {errors.objetivo && <p className="text-red-600 text-sm mt-1">{errors.objetivo}</p>}
+                        {errors.objetivo && <p className="text-forja-danger text-sm mt-1">{errors.objetivo}</p>}
                     </div>
 
                     <div>
-                        <label className="block mb-2 font-medium">Frecuencia semanal</label>
+                        <label className="block mb-2 font-medium text-forja-text">Frecuencia semanal</label>
                         <select
                             value={data.frecuencia_semanal}
                             onChange={(e) => setData('frecuencia_semanal', e.target.value)}
-                            className="border rounded w-full p-2"
+                            className={selectClase}
                         >
                             <option value="3">3 días</option>
                             <option value="4">4 días</option>
@@ -101,18 +108,20 @@ export default function Configurar() {
                             <option value="6">6 días</option>
                         </select>
                         {errors.frecuencia_semanal && (
-                            <p className="text-red-600 text-sm mt-1">{errors.frecuencia_semanal}</p>
+                            <p className="text-forja-danger text-sm mt-1">{errors.frecuencia_semanal}</p>
                         )}
                     </div>
 
                     <div>
-                        <label className="block mb-2 font-medium">¿En qué unidad está el equipo de tu gimnasio?</label>
+                        <label className="block mb-2 font-medium text-forja-text">¿En qué unidad está el equipo de tu gimnasio?</label>
                         <div className="flex gap-3">
                             <button
                                 type="button"
                                 onClick={() => setData('unidad_peso_preferida', 'kg')}
-                                className={`border rounded px-4 py-2 ${
-                                    data.unidad_peso_preferida === 'kg' ? 'border-blue-600 bg-blue-50' : ''
+                                className={`border rounded px-4 py-2 text-forja-text ${
+                                    data.unidad_peso_preferida === 'kg'
+                                        ? 'border-forja-primary bg-forja-primary/15'
+                                        : 'border-forja-muted bg-forja-card hover:bg-forja-bg'
                                 }`}
                             >
                                 Kilogramos (kg)
@@ -120,8 +129,10 @@ export default function Configurar() {
                             <button
                                 type="button"
                                 onClick={() => setData('unidad_peso_preferida', 'lb')}
-                                className={`border rounded px-4 py-2 ${
-                                    data.unidad_peso_preferida === 'lb' ? 'border-blue-600 bg-blue-50' : ''
+                                className={`border rounded px-4 py-2 text-forja-text ${
+                                    data.unidad_peso_preferida === 'lb'
+                                        ? 'border-forja-primary bg-forja-primary/15'
+                                        : 'border-forja-muted bg-forja-card hover:bg-forja-bg'
                                 }`}
                             >
                                 Libras (lb)
@@ -132,7 +143,7 @@ export default function Configurar() {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="bg-blue-600 text-white px-6 py-2 rounded"
+                        className="bg-forja-primary text-white px-6 py-2 rounded hover:bg-forja-accent disabled:opacity-50"
                     >
                         Generar rutina →
                     </button>

@@ -39,10 +39,10 @@ export default function Index({ ejercicios, solo_fase1 }: Props) {
             <Head title="Catálogo de ejercicios" />
             <div className="p-6">
                 <div className="flex items-center justify-between mb-4">
-                    <h1 className="text-2xl font-bold">Catálogo de ejercicios</h1>
+                    <h1 className="text-2xl font-bold text-forja-text">Catálogo de ejercicios</h1>
                     <Link
                         href="/ejercicios/create"
-                        className="bg-blue-600 text-white px-4 py-2 rounded"
+                        className="bg-forja-primary text-white px-4 py-2 rounded hover:bg-forja-accent"
                     >
                         + Nuevo ejercicio
                     </Link>
@@ -52,7 +52,7 @@ export default function Index({ ejercicios, solo_fase1 }: Props) {
                     <select
                         value={filtro}
                         onChange={(e) => handleFiltroChange(e.target.value)}
-                        className="border rounded p-2"
+                        className="border border-forja-muted bg-forja-card text-forja-text rounded p-2"
                     >
                         <option value="todos">Todos los ejercicios</option>
                         <option value="fase1">Solo aptos para Fase 1 (máquina guiada / peso corporal)</option>
@@ -61,7 +61,7 @@ export default function Index({ ejercicios, solo_fase1 }: Props) {
 
                 <table className="w-full border-collapse">
                     <thead>
-                        <tr className="text-left border-b">
+                        <tr className="text-left border-b border-forja-muted text-forja-muted">
                             <th className="p-2">Nombre</th>
                             <th className="p-2">Grupo muscular</th>
                             <th className="p-2">Músculo principal</th>
@@ -73,25 +73,33 @@ export default function Index({ ejercicios, solo_fase1 }: Props) {
                     <tbody>
                         {ejercicios.length === 0 ? (
                             <tr>
-                                <td colSpan={6} className="p-4 text-center text-gray-500">
+                                <td colSpan={6} className="p-4 text-center text-forja-muted">
                                     No hay ejercicios que coincidan con este filtro.
                                 </td>
                             </tr>
                         ) : (
                             ejercicios.map((e) => (
-                                <tr key={e.id} className="border-b">
-                                    <td className="p-2">{e.nombre}</td>
-                                    <td className="p-2">{e.grupo_muscular}</td>
-                                    <td className="p-2">{e.musculo_principal.nombre}</td>
-                                    <td className="p-2">{e.musculo_principal.tamano}</td>
-                                    <td className="p-2">{e.complejidad}</td>
-                                    <td className="p-2 flex gap-2">
-                                        <Link href={`/ejercicios/${e.id}/edit`} className="text-blue-600">
-                                            Editar
-                                        </Link>
-                                        <button onClick={() => handleDelete(e.id)} className="text-red-600">
-                                            Eliminar
-                                        </button>
+                                <tr key={e.id} className="border-b border-forja-muted/40">
+                                    <td className="p-2 text-forja-text">{e.nombre}</td>
+                                    <td className="p-2 text-forja-text">{e.grupo_muscular}</td>
+                                    <td className="p-2 text-forja-text">{e.musculo_principal.nombre}</td>
+                                    <td className="p-2 text-forja-text">{e.musculo_principal.tamano}</td>
+                                    <td className="p-2 text-forja-text">{e.complejidad}</td>
+                                    <td className="p-2">
+                                        <div className="flex gap-2">
+                                            <Link
+                                                href={`/ejercicios/${e.id}/edit`}
+                                                className="text-xs bg-forja-primary/15 text-forja-primary border border-forja-primary/40 px-2 py-1 rounded hover:bg-forja-primary/25"
+                                            >
+                                                Editar
+                                            </Link>
+                                            <button
+                                                onClick={() => handleDelete(e.id)}
+                                                className="text-xs bg-forja-danger/15 text-forja-danger border border-forja-danger/40 px-2 py-1 rounded hover:bg-forja-danger/25"
+                                            >
+                                                Eliminar
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))
