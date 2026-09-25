@@ -34,15 +34,15 @@ export default function Profile(
 
     return (
         <>
-            <Head title="Profile settings" />
+            <Head title="Configuración del perfil" />
 
-            <h1 className="sr-only">Profile settings</h1>
+            <h1 className="sr-only">Configuración del perfil</h1>
 
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="Profile"
-                    description="Update your name and email address"
+                    title="Perfil"
+                    description="Actualizá tu nombre y correo electrónico"
                 />
 
                 <Form
@@ -55,7 +55,7 @@ export default function Profile(
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                                <Label htmlFor="name">Nombre</Label>
 
                                 <Input
                                     id="name"
@@ -64,7 +64,7 @@ export default function Profile(
                                     name="name"
                                     required
                                     autoComplete="name"
-                                    placeholder="Full name"
+                                    placeholder="Nombre completo"
                                 />
 
                                 <InputError
@@ -74,7 +74,7 @@ export default function Profile(
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">Correo electrónico</Label>
 
                                 <Input
                                     id="email"
@@ -84,7 +84,7 @@ export default function Profile(
                                     name="email"
                                     required
                                     autoComplete="username"
-                                    placeholder="Email address"
+                                    placeholder="Correo electrónico"
                                 />
 
                                 <InputError
@@ -93,82 +93,81 @@ export default function Profile(
                                 />
                             </div>
 
+                            <div className="grid gap-2">
+                                <Label htmlFor="edad">Edad</Label>
+                                <Input
+                                    id="edad"
+                                    type="number"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user.perfil?.edad ?? ''}
+                                    name="edad"
+                                />
+                                <InputError className="mt-2" message={errors.edad} />
+                            </div>
 
                             <div className="grid gap-2">
-    <Label htmlFor="edad">Edad</Label>
-    <Input
-        id="edad"
-        type="number"
-        className="mt-1 block w-full"
-        defaultValue={auth.user.perfil?.edad ?? ''}
-        name="edad"
-    />
-    <InputError className="mt-2" message={errors.edad} />
-</div>
+                                <Label htmlFor="sexo">Sexo</Label>
+                                <select
+                                    id="sexo"
+                                    name="sexo"
+                                    defaultValue={auth.user.perfil?.sexo ?? ''}
+                                    className="mt-1 block w-full rounded-md border border-forja-muted bg-forja-card text-forja-text p-2"
+                                >
+                                    <option value="">Seleccionar...</option>
+                                    <option value="femenino">Femenino</option>
+                                    <option value="masculino">Masculino</option>
+                                    <option value="prefiero_no_decir">Prefiero no decir</option>
+                                </select>
+                                <InputError className="mt-2" message={errors.sexo} />
+                            </div>
 
-<div className="grid gap-2">
-    <Label htmlFor="sexo">Sexo</Label>
-    <select
-        id="sexo"
-        name="sexo"
-        defaultValue={auth.user.perfil?.sexo ?? ''}
-        className="mt-1 block w-full rounded-md border p-2"
-    >
-        <option value="">Seleccionar...</option>
-        <option value="femenino">Femenino</option>
-        <option value="masculino">Masculino</option>
-        <option value="prefiero_no_decir">Prefiero no decir</option>
-    </select>
-    <InputError className="mt-2" message={errors.sexo} />
-</div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="peso">Peso (kg)</Label>
+                                <Input
+                                    id="peso"
+                                    type="number"
+                                    step="0.1"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user.perfil?.peso ?? ''}
+                                    name="peso"
+                                />
+                                <InputError className="mt-2" message={errors.peso} />
+                            </div>
 
-<div className="grid gap-2">
-    <Label htmlFor="peso">Peso (kg)</Label>
-    <Input
-        id="peso"
-        type="number"
-        step="0.1"
-        className="mt-1 block w-full"
-        defaultValue={auth.user.perfil?.peso ?? ''}
-        name="peso"
-    />
-    <InputError className="mt-2" message={errors.peso} />
-</div>
-
-<div className="grid gap-2">
-    <Label htmlFor="altura">Altura (cm)</Label>
-    <Input
-        id="altura"
-        type="number"
-        step="0.1"
-        className="mt-1 block w-full"
-        defaultValue={auth.user.perfil?.altura ?? ''}
-        name="altura"
-    />
-    <InputError className="mt-2" message={errors.altura} />
-</div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="altura">Altura (cm)</Label>
+                                <Input
+                                    id="altura"
+                                    type="number"
+                                    step="0.1"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user.perfil?.altura ?? ''}
+                                    name="altura"
+                                />
+                                <InputError className="mt-2" message={errors.altura} />
+                            </div>
 
                             {/* @chisel-email-verification */}
                             {mustVerifyEmail &&
                                 auth.user.email_verified_at === null && (
                                     <div>
-                                        <p className="text-muted-foreground -mt-4 text-sm">
-                                            Your email address is unverified.{' '}
+                                        <p className="text-forja-muted -mt-4 text-sm">
+                                            Tu correo electrónico no está verificado.{' '}
                                             <Link
                                                 href={send()}
                                                 as="button"
-                                                className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                                className="text-forja-text underline decoration-forja-muted underline-offset-4 transition-colors duration-300 ease-out hover:decoration-forja-primary"
                                             >
-                                                Click here to re-send the
-                                                verification email.
+                                                Hacé clic acá para reenviar el
+                                                correo de verificación.
                                             </Link>
                                         </p>
 
                                         {status ===
                                             'verification-link-sent' && (
-                                            <div className="mt-2 text-sm font-medium text-green-600">
-                                                A new verification link has been
-                                                sent to your email address.
+                                            <div className="mt-2 text-sm font-medium text-forja-success">
+                                                Se envió un nuevo enlace de
+                                                verificación a tu correo electrónico.
                                             </div>
                                         )}
                                     </div>
@@ -180,7 +179,7 @@ export default function Profile(
                                     disabled={processing}
                                     data-test="update-profile-button"
                                 >
-                                    Save
+                                    Guardar
                                 </Button>
                             </div>
                         </>
@@ -196,7 +195,7 @@ export default function Profile(
 Profile.layout = {
     breadcrumbs: [
         {
-            title: 'Profile settings',
+            title: 'Configuración del perfil',
             href: edit(),
         },
     ],

@@ -9,8 +9,13 @@ export type User = {
     /* @end-chisel-2fa */
     created_at: string;
     updated_at: string;
+    perfil?: {
+        edad: number | null;
+        sexo: string | null;
+        peso: number | null;
+        altura: number | null;
+    } | null;
     [key: string]: unknown;
-    
 };
 
 export type Auth = {
