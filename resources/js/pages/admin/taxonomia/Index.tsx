@@ -43,11 +43,10 @@ export default function Index({ musculos }: Props) {
     const intentarGuardar = (musculo: Musculo) => {
         if (tamanoPendiente === musculo.tamano) {
             setEditando(null);
-            return; // no cambió nada, no hace falta confirmar ni guardar
+            return;
         }
 
         if (musculo.ejercicios_count > 0) {
-            // Tiene ejercicios asociados — pedir confirmación explícita
             setConfirmando(musculo);
         } else {
             guardarCambio(musculo);
@@ -69,15 +68,15 @@ export default function Index({ musculos }: Props) {
         <>
             <Head title="Taxonomía de músculos" />
             <div className="p-6 max-w-2xl">
-                <h1 className="text-2xl font-bold mb-1">Taxonomía de músculos</h1>
-                <p className="text-sm text-gray-500 mb-6">
+                <h1 className="text-2xl font-bold mb-1 text-forja-text">Taxonomía de músculos</h1>
+                <p className="text-sm text-forja-muted mb-6">
                     Fuente única de verdad para el campo "Músculo principal" y su tamaño.
                     Cambiar el tamaño afecta retroactivamente a todos los ejercicios que ya lo usan.
                 </p>
 
                 <table className="w-full text-sm mb-6">
                     <thead>
-                        <tr className="text-left text-gray-500 border-b">
+                        <tr className="text-left text-forja-muted border-b border-forja-muted">
                             <th className="pb-2">Músculo</th>
                             <th className="pb-2">Tamaño</th>
                             <th className="pb-2">Ejercicios</th>
@@ -86,38 +85,38 @@ export default function Index({ musculos }: Props) {
                     </thead>
                     <tbody>
                         {musculos.map((m) => (
-                            <tr key={m.id} className="border-b">
-                                <td className="py-2">{m.nombre}</td>
+                            <tr key={m.id} className="border-b border-forja-muted/40">
+                                <td className="py-2 text-forja-text">{m.nombre}</td>
                                 <td className="py-2">
                                     {editando === m.id ? (
                                         <select
                                             value={tamanoPendiente}
                                             onChange={(e) => setTamanoPendiente(e.target.value)}
-                                            className="border rounded p-1"
+                                            className="border border-forja-muted bg-forja-card text-forja-text rounded p-1"
                                         >
                                             <option value="grande">Grande</option>
                                             <option value="mediano">Mediano</option>
                                             <option value="pequeno">Pequeño</option>
                                         </select>
                                     ) : (
-                                        <span className="text-xs bg-gray-100 px-2 py-0.5 rounded">
+                                        <span className="text-xs bg-forja-bg border border-forja-muted text-forja-muted px-2 py-0.5 rounded">
                                             {etiquetaTamano[m.tamano]}
                                         </span>
                                     )}
                                 </td>
-                                <td className="py-2">{m.ejercicios_count}</td>
+                                <td className="py-2 text-forja-text">{m.ejercicios_count}</td>
                                 <td className="py-2">
                                     {editando === m.id ? (
                                         <div className="flex gap-2">
                                             <button
                                                 onClick={() => intentarGuardar(m)}
-                                                className="text-blue-600 text-xs"
+                                                className="text-forja-primary text-xs hover:text-forja-accent"
                                             >
                                                 Guardar
                                             </button>
                                             <button
                                                 onClick={() => setEditando(null)}
-                                                className="text-gray-400 text-xs"
+                                                className="text-forja-muted text-xs hover:text-forja-text"
                                             >
                                                 Cancelar
                                             </button>
@@ -125,7 +124,7 @@ export default function Index({ musculos }: Props) {
                                     ) : (
                                         <button
                                             onClick={() => iniciarEdicion(m)}
-                                            className="text-blue-600 text-xs"
+                                            className="text-forja-primary text-xs hover:text-forja-accent"
                                         >
                                             Editar →
                                         </button>
@@ -137,18 +136,18 @@ export default function Index({ musculos }: Props) {
                 </table>
 
                 {confirmando && (
-                    <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
-                        <div className="bg-white rounded-lg p-6 max-w-sm">
-                            <h3 className="font-semibold mb-2">¿Confirmar el cambio?</h3>
-                            <p className="text-sm text-gray-600 mb-4">
-                                Esto afecta a <strong>{confirmando.ejercicios_count}</strong> ejercicio(s)
+                    <div className="fixed inset-0 bg-black/60 flex items-center justify-center">
+                        <div className="bg-forja-card border border-forja-muted rounded-lg p-6 max-w-sm">
+                            <h3 className="font-semibold mb-2 text-forja-text">¿Confirmar el cambio?</h3>
+                            <p className="text-sm text-forja-muted mb-4">
+                                Esto afecta a <strong className="text-forja-text">{confirmando.ejercicios_count}</strong> ejercicio(s)
                                 que ya usan "{confirmando.nombre}" como músculo principal — el nuevo
                                 tamaño se aplica de inmediato a todos ellos.
                             </p>
                             <div className="flex gap-2">
                                 <button
                                     onClick={() => guardarCambio(confirmando)}
-                                    className="bg-blue-600 text-white px-4 py-2 rounded text-sm"
+                                    className="bg-forja-primary text-white px-4 py-2 rounded text-sm hover:bg-forja-accent"
                                 >
                                     Sí, confirmar
                                 </button>
@@ -157,7 +156,7 @@ export default function Index({ musculos }: Props) {
                                         setConfirmando(null);
                                         setEditando(null);
                                     }}
-                                    className="border border-gray-300 px-4 py-2 rounded text-sm"
+                                    className="border border-forja-muted text-forja-text px-4 py-2 rounded text-sm hover:bg-forja-bg"
                                 >
                                     Cancelar
                                 </button>
@@ -166,30 +165,33 @@ export default function Index({ musculos }: Props) {
                     </div>
                 )}
 
-                <h2 className="font-semibold mb-2">+ Nuevo músculo</h2>
+                <h2 className="font-semibold mb-2 text-forja-text">+ Nuevo músculo</h2>
                 <form onSubmit={crearMusculo} className="flex gap-2">
                     <input
                         type="text"
                         value={formNuevo.data.nombre}
                         onChange={(e) => formNuevo.setData('nombre', e.target.value)}
                         placeholder="Nombre del músculo"
-                        className="border rounded p-2 flex-1"
+                        className="border border-forja-muted bg-forja-card text-forja-text rounded p-2 flex-1 placeholder:text-forja-muted"
                     />
                     <select
                         value={formNuevo.data.tamano}
                         onChange={(e) => formNuevo.setData('tamano', e.target.value)}
-                        className="border rounded p-2"
+                        className="border border-forja-muted bg-forja-card text-forja-text rounded p-2"
                     >
                         <option value="grande">Grande</option>
                         <option value="mediano">Mediano</option>
                         <option value="pequeno">Pequeño</option>
                     </select>
-                    <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
+                    <button
+                        type="submit"
+                        className="bg-forja-primary text-white px-4 py-2 rounded hover:bg-forja-accent"
+                    >
                         Agregar
                     </button>
                 </form>
                 {formNuevo.errors.nombre && (
-                    <p className="text-red-600 text-sm mt-1">{formNuevo.errors.nombre}</p>
+                    <p className="text-forja-danger text-sm mt-1">{formNuevo.errors.nombre}</p>
                 )}
             </div>
         </>

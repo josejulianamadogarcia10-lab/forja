@@ -59,7 +59,7 @@ export function AppSidebar() {
     }>().props;
 
     const esAdminGlobal = auth.user.rol === 'administrador_global';
-    const esSubAdmin = auth.user.es_sub_administrador;
+    const esSubAdmin = Boolean(auth.user.es_sub_administrador);
     const esAdminOSubAdmin = esAdminGlobal || esSubAdmin;
 
     const puedeVer = (modulo: string) => {
@@ -78,6 +78,8 @@ export function AppSidebar() {
         puedeVer('roles') && { title: 'Roles y permisos', href: '/admin/roles', icon: Users },
         esAdminGlobal && { title: 'Historial de cambios', href: '/admin/historial', icon: ClipboardList },
     ].filter(Boolean) as NavItem[];
+
+
 
     return (
         <Sidebar collapsible="icon" variant="inset">

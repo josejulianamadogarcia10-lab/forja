@@ -74,16 +74,19 @@ export default function Show({ subAdmin, permisos, modulos }: Props) {
         <>
             <Head title={subAdmin.name} />
             <div className="p-6 max-w-2xl">
-                <Link href="/admin/roles" className="text-blue-600 text-sm">
+                <Link
+                    href="/admin/roles"
+                    className="inline-block text-sm bg-forja-card border border-forja-muted text-forja-text px-3 py-1.5 rounded hover:bg-forja-bg"
+                >
                     ← Volver
                 </Link>
 
-                <h1 className="text-2xl font-bold mt-2 mb-1">{subAdmin.name}</h1>
-                <p className="text-sm text-gray-500 mb-6">{subAdmin.email}</p>
+                <h1 className="text-2xl font-bold mt-4 mb-1 text-forja-text">{subAdmin.name}</h1>
+                <p className="text-sm text-forja-muted mb-6">{subAdmin.email}</p>
 
                 <table className="w-full text-sm mb-4">
                     <thead>
-                        <tr className="text-left text-gray-500 border-b">
+                        <tr className="text-left text-forja-muted border-b border-forja-muted">
                             <th className="pb-2">Módulo</th>
                             <th className="pb-2 text-center">Ver</th>
                             <th className="pb-2 text-center">Editar</th>
@@ -91,13 +94,14 @@ export default function Show({ subAdmin, permisos, modulos }: Props) {
                     </thead>
                     <tbody>
                         {modulos.map((m) => (
-                            <tr key={m} className="border-b">
-                                <td className="py-2">{nombreModulo[m]}</td>
+                            <tr key={m} className="border-b border-forja-muted/40">
+                                <td className="py-2 text-forja-text">{nombreModulo[m]}</td>
                                 <td className="py-2 text-center">
                                     <input
                                         type="checkbox"
                                         checked={estado[m].ver}
                                         onChange={(e) => toggle(m, 'ver', e.target.checked)}
+                                        className="accent-forja-primary w-4 h-4"
                                     />
                                 </td>
                                 <td className="py-2 text-center">
@@ -105,6 +109,7 @@ export default function Show({ subAdmin, permisos, modulos }: Props) {
                                         type="checkbox"
                                         checked={estado[m].editar}
                                         onChange={(e) => toggle(m, 'editar', e.target.checked)}
+                                        className="accent-forja-primary w-4 h-4"
                                     />
                                 </td>
                             </tr>
@@ -112,12 +117,12 @@ export default function Show({ subAdmin, permisos, modulos }: Props) {
                     </tbody>
                 </table>
 
-                {mensaje && <p className="text-green-600 text-sm mb-3">{mensaje}</p>}
+                {mensaje && <p className="text-forja-success text-sm mb-3">{mensaje}</p>}
 
                 <button
                     onClick={guardar}
                     disabled={guardando}
-                    className="bg-blue-600 text-white px-4 py-2 rounded text-sm"
+                    className="bg-forja-primary text-white px-4 py-2 rounded text-sm hover:bg-forja-accent disabled:opacity-50"
                 >
                     {guardando ? 'Guardando...' : 'Guardar permisos'}
                 </button>

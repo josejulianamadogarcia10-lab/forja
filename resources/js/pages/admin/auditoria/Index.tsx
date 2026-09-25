@@ -1,6 +1,5 @@
 import { Head, router } from '@inertiajs/react';
 
-
 interface AgregadoRegla {
     regla: string;
     disparos: number;
@@ -41,11 +40,11 @@ export default function Index({ porRegla, porUsuario, periodoActual }: Props) {
             <Head title="Auditoría de alertas" />
             <div className="p-6 max-w-4xl">
                 <div className="flex items-center justify-between mb-1">
-                    <h1 className="text-2xl font-bold">Auditoría de alertas</h1>
+                    <h1 className="text-2xl font-bold text-forja-text">Auditoría de alertas</h1>
                     <select
                         value={periodoActual}
                         onChange={(e) => cambiarPeriodo(e.target.value)}
-                        className="border rounded p-2 text-sm"
+                        className="border border-forja-muted bg-forja-card text-forja-text rounded p-2 text-sm"
                     >
                         <option value="7">Últimos 7 días</option>
                         <option value="30">Últimos 30 días</option>
@@ -53,15 +52,14 @@ export default function Index({ porRegla, porUsuario, periodoActual }: Props) {
                         <option value="todo">Todo el historial</option>
                     </select>
                 </div>
-                <p className="text-sm text-gray-500 mb-6">
-                    Qué tan seguido se dispara cada regla en la práctica, y quién recibe más alertas —
-                    sirve para validar que el motor está bien calibrado.
+                <p className="text-sm text-forja-muted mb-6">
+                    
                 </p>
 
-                <h2 className="font-semibold mb-2">Agregado por regla</h2>
+                <h2 className="font-semibold mb-2 text-forja-text">Agregado por regla</h2>
                 <table className="w-full text-sm mb-8">
                     <thead>
-                        <tr className="text-left text-gray-500 border-b">
+                        <tr className="text-left text-forja-muted border-b border-forja-muted">
                             <th className="pb-2">Regla</th>
                             <th className="pb-2">Disparos</th>
                             <th className="pb-2">Aplicadas</th>
@@ -71,17 +69,17 @@ export default function Index({ porRegla, porUsuario, periodoActual }: Props) {
                     </thead>
                     <tbody>
                         {porRegla.map((r) => (
-                            <tr key={r.regla} className="border-b">
-                                <td className="py-2">{nombreRegla[r.regla]}</td>
-                                <td className="py-2">{r.disparos}</td>
-                                <td className="py-2">{r.aplicadas}</td>
-                                <td className="py-2">{r.pospuestas}</td>
+                            <tr key={r.regla} className="border-b border-forja-muted/40">
+                                <td className="py-2 text-forja-text">{nombreRegla[r.regla]}</td>
+                                <td className="py-2 text-forja-text">{r.disparos}</td>
+                                <td className="py-2 text-forja-text">{r.aplicadas}</td>
+                                <td className="py-2 text-forja-text">{r.pospuestas}</td>
                                 <td className="py-2">
                                     <span
                                         className={
                                             r.tasa_aplicacion < 50
-                                                ? 'text-orange-600 font-medium'
-                                                : 'text-green-600'
+                                                ? 'text-forja-warning font-medium'
+                                                : 'text-forja-success'
                                         }
                                     >
                                         {r.tasa_aplicacion}%
@@ -91,18 +89,15 @@ export default function Index({ porRegla, porUsuario, periodoActual }: Props) {
                         ))}
                     </tbody>
                 </table>
-                <p className="text-xs text-gray-400 mb-8">
-                    Una tasa de aplicación baja puede indicar que el umbral de esa regla está mal
-                    calibrado — se puede ajustar desde "Parámetros del motor".
-                </p>
+               
 
-                <h2 className="font-semibold mb-2">Alertas por usuario</h2>
+                <h2 className="font-semibold mb-2 text-forja-text">Alertas por usuario</h2>
                 {porUsuario.length === 0 ? (
-                    <p className="text-sm text-gray-500">Sin alertas registradas todavía.</p>
+                    <p className="text-sm text-forja-muted">Sin alertas registradas todavía.</p>
                 ) : (
                     <table className="w-full text-sm">
                         <thead>
-                            <tr className="text-left text-gray-500 border-b">
+                            <tr className="text-left text-forja-muted border-b border-forja-muted">
                                 <th className="pb-2">Usuario</th>
                                 <th className="pb-2">Fatiga</th>
                                 <th className="pb-2">Sobrecarga</th>
@@ -113,13 +108,13 @@ export default function Index({ porRegla, porUsuario, periodoActual }: Props) {
                         </thead>
                         <tbody>
                             {porUsuario.map((u, i) => (
-                                <tr key={i} className="border-b">
-                                    <td className="py-2">{u.usuario}</td>
-                                    <td className="py-2">{u.fatiga}</td>
-                                    <td className="py-2">{u.sobrecarga}</td>
-                                    <td className="py-2">{u.estancamiento}</td>
-                                    <td className="py-2">{u.progresion_positiva}</td>
-                                    <td className="py-2 font-medium">{u.total}</td>
+                                <tr key={i} className="border-b border-forja-muted/40">
+                                    <td className="py-2 text-forja-text">{u.usuario}</td>
+                                    <td className="py-2 text-forja-text">{u.fatiga}</td>
+                                    <td className="py-2 text-forja-text">{u.sobrecarga}</td>
+                                    <td className="py-2 text-forja-text">{u.estancamiento}</td>
+                                    <td className="py-2 text-forja-text">{u.progresion_positiva}</td>
+                                    <td className="py-2 font-medium text-forja-text">{u.total}</td>
                                 </tr>
                             ))}
                         </tbody>

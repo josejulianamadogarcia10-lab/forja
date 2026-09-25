@@ -68,7 +68,7 @@ public function show(User $user)
             'objetivo' => $user->configuracionRutina->objetivo ?? null,
             'nivel' => $user->configuracionRutina->nivel_experiencia ?? null,
             'cumplimiento_promedio' => $this->cumplimientoPromedio($user),
-            'suspendido' => $user->suspendido,
+            'suspendido' => (bool) $user->suspendido,
         ],
         'alertasActivas' => $alertasActivas,
     ]);
