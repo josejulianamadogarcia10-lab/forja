@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 interface Permiso {
@@ -28,6 +28,9 @@ const nombreModulo: Record<string, string> = {
 };
 
 export default function Show({ subAdmin, permisos, modulos }: Props) {
+    // Solo el administrador global crea sub-administradores y cambia permisos.
+    const { auth } = usePage<{ auth: { user: { rol: string } } }>().props;
+    const puedeEditar = auth.user.rol === 'administrador_global';
     const [estado, setEstado] = useState<Record<string, { ver: boolean; editar: boolean }>>(
         Object.fromEntries(
             modulos.map((m) => {
@@ -42,8 +45,12 @@ export default function Show({ subAdmin, permisos, modulos }: Props) {
     const toggle = (modulo: string, tipo: 'ver' | 'editar', valor: boolean) => {
         setEstado((prev) => {
             const actualizado = { ...prev[modulo], [tipo]: valor };
+            // Editar implica ver: marcar Editar marca Ver, y quitar Ver quita también Editar.
             if (tipo === 'editar' && valor) {
                 actualizado.ver = true;
+            }
+            if (tipo === 'ver' && !valor) {
+                actualizado.editar = false;
             }
             return { ...prev, [modulo]: actualizado };
         });
@@ -84,6 +91,7 @@ export default function Show({ subAdmin, permisos, modulos }: Props) {
                 <h1 className="text-2xl font-bold mt-4 mb-1 text-forja-text">{subAdmin.name}</h1>
                 <p className="text-sm text-forja-muted mb-6">{subAdmin.email}</p>
 
+                <fieldset disabled={!puedeEditar} className="contents">
                 <table className="w-full text-sm mb-4">
                     <thead>
                         <tr className="text-left text-forja-muted border-b border-forja-muted">
@@ -101,7 +109,9 @@ export default function Show({ subAdmin, permisos, modulos }: Props) {
                                         type="checkbox"
                                         checked={estado[m].ver}
                                         onChange={(e) => toggle(m, 'ver', e.target.checked)}
-                                        className="accent-forja-primary w-4 h-4"
+                                        disabled={estado[m].editar}
+                                        title={estado[m].editar ? 'Editar incluye Ver' : undefined}
+                                        className="accent-forja-primary w-4 h-4 disabled:opacity-60"
                                     />
                                 </td>
                                 <td className="py-2 text-center">
@@ -109,23 +119,31 @@ export default function Show({ subAdmin, permisos, modulos }: Props) {
                                         type="checkbox"
                                         checked={estado[m].editar}
                                         onChange={(e) => toggle(m, 'editar', e.target.checked)}
-                                        className="accent-forja-primary w-4 h-4"
+                                        disabled={m === 'dashboard'}
+                                        title={m === 'dashboard' ? 'El dashboard es de solo lectura' : undefined}
+                                        className="accent-forja-primary w-4 h-4 disabled:opacity-30"
                                     />
                                 </td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
+                </fieldset>
+
+                <p className="text-xs text-forja-muted mb-4">
+                    Editar incluye Ver: quien puede modificar un módulo también puede abrirlo.
+                    Sin Ver, el módulo no aparece en el menú del sub-administrador.
+                </p>
 
                 {mensaje && <p className="text-forja-success text-sm mb-3">{mensaje}</p>}
 
-                <button
+                {puedeEditar && <button
                     onClick={guardar}
                     disabled={guardando}
                     className="bg-forja-primary text-white px-4 py-2 rounded text-sm hover:bg-forja-accent disabled:opacity-50"
                 >
                     {guardando ? 'Guardando...' : 'Guardar permisos'}
-                </button>
+                </button>}
             </div>
         </>
     );

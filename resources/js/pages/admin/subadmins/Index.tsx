@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
 interface Persona {
@@ -13,6 +13,9 @@ interface Props {
 }
 
 export default function Index({ administradoresGlobales, subAdministradores }: Props) {
+    // Solo el administrador global crea sub-administradores y cambia permisos.
+    const { auth } = usePage<{ auth: { user: { rol: string } } }>().props;
+    const puedeEditar = auth.user.rol === 'administrador_global';
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
@@ -87,7 +90,7 @@ export default function Index({ administradoresGlobales, subAdministradores }: P
                     </tbody>
                 </table>
 
-                <div className="border border-forja-muted rounded-lg p-4 bg-forja-card">
+                {puedeEditar && <div className="border border-forja-muted rounded-lg p-4 bg-forja-card">
                     <h2 className="font-semibold mb-1 text-forja-text">Crear un nuevo sub-administrador</h2>
                     <p className="text-xs text-forja-muted mb-4">
                         Esto crea una cuenta administrativa nueva, distinta de una cuenta de usuario
@@ -131,7 +134,7 @@ export default function Index({ administradoresGlobales, subAdministradores }: P
                             Crear sub-administrador
                         </button>
                     </form>
-                </div>
+                </div>}
             </div>
         </>
     );

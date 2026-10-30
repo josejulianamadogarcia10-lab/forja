@@ -8,6 +8,7 @@ interface Registro {
     detalle: string;
     valor_anterior: string | null;
     valor_nuevo: string | null;
+    etiqueta_nuevo: string | null;
 }
 
 interface Props {
@@ -42,7 +43,7 @@ export default function Index({ historial, tiposDeAccion, filtroActual }: Props)
                 </div>
                 <p className="text-sm text-forja-muted mb-6">
                     Registro de toda acción administrativa sensible — catálogo, parámetros,
-                    taxonomía, roles y permisos.
+                    taxonomía, usuarios, roles y permisos. Cada cambio muestra su valor antes y después.
                 </p>
 
                 {historial.length === 0 ? (
@@ -65,9 +66,24 @@ export default function Index({ historial, tiposDeAccion, filtroActual }: Props)
                                     <td className="py-2 text-forja-text">{h.accion}</td>
                                     <td className="py-2">
                                         <div className="text-forja-text">{h.detalle}</div>
-                                        {(h.valor_anterior !== null || h.valor_nuevo !== null) && (
-                                            <div className="text-xs text-forja-muted mt-1">
-                                                {h.valor_anterior ?? '—'} → {h.valor_nuevo ?? '—'}
+                                        {h.valor_anterior !== null && h.valor_nuevo !== null && (
+                                            <div className="grid grid-cols-2 gap-3 mt-2 text-xs">
+                                                <div className="border border-forja-muted rounded p-2 bg-forja-card">
+                                                    <div className="uppercase text-forja-muted mb-1">Antes</div>
+                                                    <div className="text-forja-text whitespace-pre-line">{h.valor_anterior}</div>
+                                                </div>
+                                                <div className="border border-forja-primary/40 rounded p-2 bg-forja-primary/10">
+                                                    <div className="uppercase text-forja-muted mb-1">Después</div>
+                                                    <div className="text-forja-text whitespace-pre-line">{h.valor_nuevo}</div>
+                                                </div>
+                                            </div>
+                                        )}
+                                        {h.valor_anterior === null && h.valor_nuevo !== null && (
+                                            <div className="mt-2 text-xs border border-forja-muted rounded p-2 bg-forja-card">
+                                                {h.etiqueta_nuevo && (
+                                                    <div className="uppercase text-forja-muted mb-1">{h.etiqueta_nuevo}</div>
+                                                )}
+                                                <div className="text-forja-text whitespace-pre-line">{h.valor_nuevo}</div>
                                             </div>
                                         )}
                                     </td>

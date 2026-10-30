@@ -23,20 +23,25 @@ class SubAdministradorController extends Controller
 
     public function store(Request $request)
     {
+        $this->soloAdministradorGlobal($request);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
         ]);
 
-        $subAdmin = User::create([
+        $subAdmin = new User([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+        ]);
+        // Estos campos no son asignables en masa: se fijan de forma explícita.
+        $subAdmin->forceFill([
             'rol' => 'usuario', // nunca administrador_global — es un sub-admin
             'es_sub_administrador' => true,
             'email_verified_at' => now(),
-        ]);
+        ])->save();
 
         // Arranca sin ningún permiso — el admin los habilita después.
         foreach (self::MODULOS as $modulo) {
@@ -70,34 +75,83 @@ class SubAdministradorController extends Controller
         ]);
     }
 
+    private const NOMBRE_MODULO = [
+        'dashboard' => 'Dashboard',
+        'usuarios' => 'Gestión de usuarios',
+        'catalogo' => 'Catálogo de ejercicios',
+        'parametros_auditoria' => 'Parámetros / Auditoría',
+        'roles' => 'Roles y permisos',
+    ];
+
     public function actualizarPermisos(Request $request, User $user)
-{
-    if (!$user->es_sub_administrador) {
-        abort(404);
+    {
+        $this->soloAdministradorGlobal($request);
+
+        if (!$user->es_sub_administrador) {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'permisos' => 'required|array',
+            'permisos.*.modulo' => ['required', 'string', \Illuminate\Validation\Rule::in(self::MODULOS)],
+            'permisos.*.ver' => 'required|boolean',
+            'permisos.*.editar' => 'required|boolean',
+        ]);
+
+        $anteriores = [];
+        $nuevos = [];
+
+        foreach ($validated['permisos'] as $item) {
+            // Editar implica ver: un permiso de edición sin ver no tendría dónde aplicarse.
+            // Dashboard y Roles no tienen acciones de edición para un sub-administrador.
+            $editar = (bool) $item['editar'] && !in_array($item['modulo'], ['dashboard', 'roles'], true);
+            $ver = (bool) $item['ver'] || $editar;
+
+            $permiso = PermisoUsuario::where('user_id', $user->id)->where('modulo', $item['modulo'])->first();
+            $antes = $this->nivel($permiso?->ver, $permiso?->editar);
+            $despues = $this->nivel($ver, $editar);
+
+            PermisoUsuario::updateOrCreate(
+                ['user_id' => $user->id, 'modulo' => $item['modulo']],
+                ['ver' => $ver, 'editar' => $editar]
+            );
+
+            if ($antes !== $despues) {
+                $nombre = self::NOMBRE_MODULO[$item['modulo']];
+                $anteriores[] = "{$nombre}: {$antes}";
+                $nuevos[] = "{$nombre}: {$despues}";
+            }
+        }
+
+        if ($nuevos) {
+            \App\Models\HistorialCambio::registrar(
+                'Actualizó permisos de sub-administrador',
+                $user->name,
+                implode("\n", $anteriores),
+                implode("\n", $nuevos)
+            );
+        }
+
+        return back()->with('success', 'Permisos actualizados.');
     }
 
-    $validated = $request->validate([
-        'permisos' => 'required|array',
-        'permisos.*.modulo' => 'required|string',
-        'permisos.*.ver' => 'required|boolean',
-        'permisos.*.editar' => 'required|boolean',
-    ]);
-
-    foreach ($validated['permisos'] as $item) {
-        $ver = $item['ver'] || $item['editar'];
-
-        PermisoUsuario::where('user_id', $user->id)
-            ->where('modulo', $item['modulo'])
-            ->update(['ver' => $ver, 'editar' => $item['editar']]);
+    // Crear sub-administradores y cambiar permisos es exclusivo del administrador global: si un
+    // sub-administrador pudiera hacerlo, podría otorgarse (o otorgar a otro) más acceso del asignado.
+    private function soloAdministradorGlobal(Request $request): void
+    {
+        abort_unless(
+            $request->user()->rol === 'administrador_global',
+            403,
+            'Solo el administrador global puede crear sub-administradores o cambiar permisos.'
+        );
     }
 
-    \App\Models\HistorialCambio::registrar(
-        'Actualizó permisos de sub-administrador',
-        $user->name,
-        null,
-        collect($validated['permisos'])->map(fn ($p) => "{$p['modulo']}: ver={$p['ver']}, editar={$p['editar']}")->implode(' | ')
-    );
+    private function nivel(?bool $ver, ?bool $editar): string
+    {
+        if ($editar) {
+            return 'ver y editar';
+        }
 
-    return back()->with('success', 'Permisos actualizados.');
-}
+        return $ver ? 'solo ver' : 'sin acceso';
+    }
 }

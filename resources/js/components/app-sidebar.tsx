@@ -32,11 +32,7 @@ const mainNavItems: NavItem[] = [
         href: '/rutina/configurar',
         icon: ClipboardList,
     },
-    {
-        title: 'Catálogo de ejercicios',
-        href: '/ejercicios',
-        icon: ListChecks,
-    },
+   
     {
         title: 'Historial',
         href: '/historial',
@@ -77,6 +73,7 @@ export function AppSidebar() {
         puedeVer('parametros_auditoria') && { title: 'Auditoría de alertas', href: '/admin/auditoria', icon: ListChecks },
         puedeVer('roles') && { title: 'Roles y permisos', href: '/admin/roles', icon: Users },
         esAdminGlobal && { title: 'Historial de cambios', href: '/admin/historial', icon: ClipboardList },
+        puedeVer('catalogo') && { title: 'Catálogo de ejercicios', href: '/admin/ejercicios', icon: ListChecks },
     ].filter(Boolean) as NavItem[];
 
 

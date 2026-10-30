@@ -17,10 +17,14 @@ class EjercicioRutina extends Model
         'fase_progresion',
         'avanzo_ultima_vez',
         'bloques_sin_descarga',
+        'series_base',
+        'peso_base',
+        'en_descarga',
     ];
 
     protected $casts = [
         'avanzo_ultima_vez' => 'boolean',
+        'en_descarga' => 'boolean',
     ];
 
     public function diaRutina()

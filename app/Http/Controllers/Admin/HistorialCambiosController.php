@@ -20,14 +20,17 @@ class HistorialCambiosController extends Controller
             ->orderByDesc('created_at')
             ->get()
             ->map(function ($h) {
+                [$anterior, $nuevo, $etiquetaNuevo] = $this->normalizar($h);
+
                 return [
                     'id' => $h->id,
                     'fecha' => $h->created_at->format('d/m/Y H:i'),
                     'usuario' => $h->user->name ?? 'Sistema',
                     'accion' => $h->accion,
                     'detalle' => $h->detalle,
-                    'valor_anterior' => $h->valor_anterior,
-                    'valor_nuevo' => $h->valor_nuevo,
+                    'valor_anterior' => $anterior,
+                    'valor_nuevo' => $nuevo,
+                    'etiqueta_nuevo' => $etiquetaNuevo,
                 ];
             });
 
@@ -38,5 +41,37 @@ class HistorialCambiosController extends Controller
             'tiposDeAccion' => $tiposDeAccion,
             'filtroActual' => $tipoFiltro,
         ]);
+    }
+
+    /**
+     * Los registros antiguos de permisos guardaban una línea técnica
+     * ("catalogo: ver=1, editar= | ..."). Se traducen a texto legible.
+     */
+    private function normalizar(HistorialCambio $h): array
+    {
+        $nuevo = $h->valor_nuevo;
+
+        if ($h->accion === 'Actualizó permisos de sub-administrador' && $nuevo && str_contains($nuevo, 'ver=')) {
+            $nombres = [
+                'dashboard' => 'Dashboard',
+                'usuarios' => 'Gestión de usuarios',
+                'catalogo' => 'Catálogo de ejercicios',
+                'parametros_auditoria' => 'Parámetros / Auditoría',
+                'roles' => 'Roles y permisos',
+            ];
+
+            $lineas = collect(explode(' | ', $nuevo))->map(function ($parte) use ($nombres) {
+                if (!preg_match('/^(\w+): ver=(\S*), editar=(\S*)$/', trim($parte), $m)) {
+                    return $parte;
+                }
+                $nivel = $m[3] !== '' && $m[3] !== '0' ? 'ver y editar' : ($m[2] !== '' && $m[2] !== '0' ? 'solo ver' : 'sin acceso');
+
+                return ($nombres[$m[1]] ?? $m[1]).': '.$nivel;
+            });
+
+            return [null, $lineas->implode("\n"), 'Permisos resultantes'];
+        }
+
+        return [$h->valor_anterior, $nuevo, null];
     }
 }

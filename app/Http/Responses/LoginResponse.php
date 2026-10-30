@@ -31,6 +31,12 @@ class LoginResponse implements LoginResponseContract
             abort(403, 'Tu cuenta de sub-administrador todavía no tiene permisos asignados. Contactá a un administrador.');
         }
 
+        // Un usuario común no debe terminar en una pantalla de administración guardada en la sesión.
+        $pendiente = (string) $request->session()->get('url.intended', '');
+        if (str_starts_with((string) parse_url($pendiente, PHP_URL_PATH), '/admin')) {
+            $request->session()->forget('url.intended');
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 }

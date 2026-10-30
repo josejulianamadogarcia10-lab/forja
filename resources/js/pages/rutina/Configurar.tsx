@@ -1,12 +1,13 @@
 import { Head, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
 
-export default function Configurar() {
+export default function Configurar({ tieneRutinaActiva }: { tieneRutinaActiva: boolean }) {
     const { data, setData, post, processing, errors } = useForm({
         objetivo: 'hipertrofia',
         nivel_experiencia: 'intermedio',
         frecuencia_semanal: '4',
         unidad_peso_preferida: 'kg',
+        confirmar_reemplazo: false as boolean,
     });
 
     const submit: FormEventHandler = (e) => {
@@ -24,6 +25,28 @@ export default function Configurar() {
             <Head title="Configurar rutina" />
             <div className="p-6 max-w-xl">
                 <h1 className="text-2xl font-bold mb-4 text-forja-text">Configurá tu rutina</h1>
+
+                {tieneRutinaActiva && (
+                    <div className="bg-forja-warning/10 border border-forja-warning rounded p-3 mb-6 text-sm text-forja-text">
+                        <p className="font-medium mb-1">Ya tenés una rutina activa.</p>
+                        <p className="mb-2">
+                            Si generás una nueva, la actual se reemplaza: perdés el bloque en el que vas y los
+                            pesos de referencia de cada ejercicio, y no podés volver a ella. Tu historial de
+                            sesiones se conserva. Si cambiás de nivel o de objetivo, el sistema empieza de cero.
+                        </p>
+                        <label className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                checked={data.confirmar_reemplazo}
+                                onChange={(e) => setData('confirmar_reemplazo', e.target.checked)}
+                            />
+                            Entiendo y quiero reemplazar mi rutina actual
+                        </label>
+                        {errors.confirmar_reemplazo && (
+                            <p className="text-forja-danger text-sm mt-1">{errors.confirmar_reemplazo}</p>
+                        )}
+                    </div>
+                )}
 
                 <form onSubmit={submit} className="space-y-6">
                     <div>
@@ -142,7 +165,7 @@ export default function Configurar() {
 
                     <button
                         type="submit"
-                        disabled={processing}
+                        disabled={processing || (tieneRutinaActiva && !data.confirmar_reemplazo)}
                         className="bg-forja-primary text-white px-6 py-2 rounded hover:bg-forja-accent disabled:opacity-50"
                     >
                         Generar rutina →

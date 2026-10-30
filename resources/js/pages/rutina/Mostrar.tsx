@@ -38,6 +38,8 @@ interface Rutina {
 
 interface Props {
     rutina: Rutina | null;
+    bloquesFase1: number;
+    unidadPreferida: 'kg' | 'lb';
 }
 
 const nombreRegla: Record<string, string> = {
@@ -47,7 +49,10 @@ const nombreRegla: Record<string, string> = {
     progresion_positiva: 'Progresión positiva',
 };
 
-export default function Mostrar({ rutina }: Props) {
+export default function Mostrar({ rutina, bloquesFase1, unidadPreferida }: Props) {
+    const mostrarPeso = (kg: number | string) =>
+        unidadPreferida === 'lb' ? `${Math.round(Number(kg) * 2.2046226218)} lb` : `${kg} kg`;
+
     if (!rutina) {
         return (
             <>
@@ -87,8 +92,9 @@ export default function Mostrar({ rutina }: Props) {
                 {rutina.tipo === 'fase1' && (
                     <div className="bg-forja-accent/10 border border-forja-accent rounded p-3 mb-6 text-sm text-forja-text">
                         Estás en la fase de Adaptación Anatómica — series y reps fijas,
-                        peso ligero, sin progresión todavía. Al completar el bloque 6,
-                        pasás automáticamente a tu objetivo elegido.
+                        peso ligero, sin progresión todavía. Al completar el bloque {bloquesFase1},
+                        pasás automáticamente a tu objetivo elegido. Los pesos que registres en el
+                        último día de la adaptación serán tu punto de partida en esa nueva etapa.
                     </div>
                 )}
 
@@ -126,7 +132,7 @@ export default function Mostrar({ rutina }: Props) {
                                                     <td className="py-2 text-center text-forja-text">{er.series}</td>
                                                     <td className="py-2 text-center text-forja-text">{er.reps_objetivo}</td>
                                                     <td className="py-2 text-center text-forja-text">
-                                                        {er.peso_actual_kg ? `${er.peso_actual_kg} kg` : '—'}
+                                                        {er.peso_actual_kg ? mostrarPeso(er.peso_actual_kg) : '—'}
                                                     </td>
                                                     <td className="py-2 text-center">
                                                         <span className="text-xs bg-forja-bg border border-forja-muted text-forja-muted px-2 py-0.5 rounded">

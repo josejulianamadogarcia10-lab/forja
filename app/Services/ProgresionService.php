@@ -9,10 +9,23 @@ class ProgresionService
 {
     public function evaluarEjercicio(EjercicioRutina $ejercicioRutina, array $seriesRegistradas): bool
     {
-        if ($ejercicioRutina->peso_actual_kg === null && !empty($seriesRegistradas)) {
-            $pesoRegistrado = $seriesRegistradas[array_key_last($seriesRegistradas)]->peso_kg;
-            if ($pesoRegistrado !== null) {
-                $ejercicioRutina->peso_actual_kg = $pesoRegistrado;
+        $completadas = collect($seriesRegistradas)->where('completada', true)->count();
+
+        // Ejercicio sin ninguna serie completa en esta sesión: no se evalúa.
+        // No avanza, no cuenta como estancamiento ni suma bloque de descarga.
+        if ($completadas === 0) {
+            return false;
+        }
+
+        // Primer peso de referencia: el de la última serie COMPLETA de la sesión
+        // (las series en blanco se ignoran, aunque estén después).
+        if ($ejercicioRutina->peso_actual_kg === null) {
+            $ultimaConPeso = collect($seriesRegistradas)
+                ->where('completada', true)
+                ->filter(fn ($serie) => $serie->peso_kg !== null)
+                ->last();
+            if ($ultimaConPeso) {
+                $ejercicioRutina->peso_actual_kg = $ultimaConPeso->peso_kg;
                 $ejercicioRutina->save();
             }
         }
@@ -30,7 +43,26 @@ class ProgresionService
         break;
     }
 }
+        // Una serie sin registrar equivale a una serie no cumplida.
+        if ($completadas < $ejercicioRutina->series) {
+            $avanzo = false;
+        }
+
         $ejercicioRutina->avanzo_ultima_vez = $avanzo;
+
+        // Esta sesión se hizo con la carga reducida de una descarga: se
+        // restauran series y peso previos, y no se evalúa progresión, racha
+        // ni contador (el ciclo hasta la próxima descarga arranca de cero).
+        if ($ejercicioRutina->en_descarga) {
+            $ejercicioRutina->series = $ejercicioRutina->series_base ?? $ejercicioRutina->series;
+            $ejercicioRutina->peso_actual_kg = $ejercicioRutina->peso_base ?? $ejercicioRutina->peso_actual_kg;
+            $ejercicioRutina->series_base = null;
+            $ejercicioRutina->peso_base = null;
+            $ejercicioRutina->en_descarga = false;
+            $ejercicioRutina->save();
+
+            return $avanzo;
+        }
 
         $tipoActual = $avanzo ? 'avanzo' : 'no_avanzo';
         if ($ejercicioRutina->racha_tipo === $tipoActual) {
@@ -41,6 +73,13 @@ class ProgresionService
         }
 
         $ejercicioRutina->save();
+
+        // Fase 1 (Adaptación Anatómica): series y reps fijas, sin progresión
+        // ni descarga. Solo se conserva el peso registrado para heredarlo.
+        $ejercicioRutina->loadMissing('diaRutina.rutina');
+        if ($ejercicioRutina->diaRutina->rutina->tipo === 'fase1') {
+            return $avanzo;
+        }
 
         // La descarga automática se decide PRIMERO — es preventiva y
         // gana siempre sobre el reinicio de ciclo, aunque ambos
@@ -63,7 +102,7 @@ class ProgresionService
 
         $seDescargo = false;
 
-        if ($ejercicioRutina->bloques_sin_descarga >= 4) {
+        if ($ejercicioRutina->bloques_sin_descarga >= (int) ParametroMotor::obtener('bloques_descarga_automatica', 4)) {
             $this->aplicarDescarga($ejercicioRutina);
             $ejercicioRutina->bloques_sin_descarga = 0;
             $seDescargo = true;
@@ -74,8 +113,23 @@ class ProgresionService
         return $seDescargo;
     }
 
+    /**
+     * Guarda los valores previos a la primera reducción de carga. Si ya hay
+     * una descarga en curso se conservan los originales (no se apilan).
+     */
+    private function guardarBase(EjercicioRutina $ejercicioRutina): void
+    {
+        if (!$ejercicioRutina->en_descarga) {
+            $ejercicioRutina->series_base = $ejercicioRutina->series;
+            $ejercicioRutina->peso_base = $ejercicioRutina->peso_actual_kg;
+            $ejercicioRutina->en_descarga = true;
+        }
+    }
+
     public function aplicarDescarga(EjercicioRutina $ejercicioRutina): void
     {
+        $this->guardarBase($ejercicioRutina);
+
         $objetivo = $this->objetivoDelUsuario($ejercicioRutina);
 
         $ejercicioRutina->series = max(1, intdiv($ejercicioRutina->series, 2));
@@ -122,6 +176,13 @@ class ProgresionService
 
     private function progresionPeso(EjercicioRutina $ejercicioRutina): void
     {
+        // Un ejercicio sin peso externo progresa por repeticiones.
+        $ejercicioRutina->loadMissing('ejercicio');
+        if (!$ejercicioRutina->ejercicio->requiere_peso) {
+            $this->progresionReps($ejercicioRutina);
+            return;
+        }
+
         $ejercicioRutina->peso_actual_kg = $this->incrementarPeso(
             $ejercicioRutina->peso_actual_kg,
             $this->porcentajeIncrementoPorTamano($ejercicioRutina)
@@ -138,10 +199,14 @@ class ProgresionService
         return $tamano === 'grande' ? 0.05 : 0.025;
     }
 
-    private function incrementarPeso(?float $pesoActual, float $porcentaje): float
+    private function incrementarPeso(?float $pesoActual, float $porcentaje): ?float
     {
-        $base = $pesoActual ?? 20.0;
-        return round($base * (1 + $porcentaje), 2);
+        // Sin peso registrado no se inventa uno: el usuario debe digitar el suyo.
+        if ($pesoActual === null) {
+            return null;
+        }
+
+        return round($pesoActual * (1 + $porcentaje), 2);
     }
 
     private function objetivoDelUsuario(EjercicioRutina $ejercicioRutina): string
@@ -166,21 +231,45 @@ private function baseRepsPorObjetivo(string $objetivo): int
     return (int) ParametroMotor::obtener("base_reps_{$objetivo}", 8);
 }
 
-    public function reducirVolumen(EjercicioRutina $ejercicioRutina, float $porcentaje): void
-{
-    $ejercicioRutina->series = max(1, (int) round($ejercicioRutina->series * (1 - $porcentaje)));
-    $ejercicioRutina->save();
-}
+    /**
+     * Reduce el volumen del ejercicio de forma temporal (se restaura en la
+     * siguiente sesión). Siempre baja al menos 1 serie cuando hay más de una;
+     * si solo queda 1 serie, baja el peso ese mismo porcentaje. Devuelve una
+     * descripción del cambio real, o null si no había nada que reducir.
+     */
+    public function reducirVolumen(EjercicioRutina $ejercicioRutina, float $porcentaje): ?string
+    {
+        if ($ejercicioRutina->series > 1) {
+            $this->guardarBase($ejercicioRutina);
+            $antes = $ejercicioRutina->series;
+            $ejercicioRutina->series = max(1, (int) floor($antes * (1 - $porcentaje)));
+            $ejercicioRutina->save();
+
+            return "pasaste de {$antes} a {$ejercicioRutina->series} series";
+        }
+
+        if ($ejercicioRutina->peso_actual_kg) {
+            $this->guardarBase($ejercicioRutina);
+            $antes = $ejercicioRutina->peso_actual_kg;
+            $ejercicioRutina->peso_actual_kg = round($antes * (1 - $porcentaje), 2);
+            $ejercicioRutina->save();
+
+            return "bajamos el peso de {$antes} kg a {$ejercicioRutina->peso_actual_kg} kg";
+        }
+
+        return null;
+    }
 
 public function incrementoManual(EjercicioRutina $ejercicioRutina): void
 {
-    if ($ejercicioRutina->fase_progresion === 'reps') {
+    $ejercicioRutina->loadMissing('ejercicio.musculoPrincipal');
+
+    if ($ejercicioRutina->fase_progresion === 'reps' || !$ejercicioRutina->ejercicio->requiere_peso) {
         $ejercicioRutina->reps_objetivo += 1;
-    } else {
-        $ejercicioRutina->loadMissing('ejercicio.musculoPrincipal');
+    } elseif ($ejercicioRutina->peso_actual_kg !== null) {
         $tamano = $ejercicioRutina->ejercicio->musculoPrincipal->tamano ?? 'pequeno';
         $porcentaje = $tamano === 'grande' ? 0.05 : 0.025;
-        $ejercicioRutina->peso_actual_kg = round(($ejercicioRutina->peso_actual_kg ?? 20) * (1 + $porcentaje), 2);
+        $ejercicioRutina->peso_actual_kg = round($ejercicioRutina->peso_actual_kg * (1 + $porcentaje), 2);
     }
 
     $ejercicioRutina->save();

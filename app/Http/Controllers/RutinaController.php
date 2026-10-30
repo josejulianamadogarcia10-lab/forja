@@ -10,13 +10,6 @@ class RutinaController extends Controller
 {
     public function __construct(private GeneradorRutinaService $generador) {}
 
-    public function generar(Request $request)
-    {
-        $rutina = $this->generador->generarRutinaInicial($request->user());
-
-        return redirect()->route('rutina.mostrar')->with('success', 'Rutina generada.');
-    }
-
 public function mostrar(Request $request)
 {
     $rutina = $request->user()->rutinaActiva()->with([
@@ -32,6 +25,8 @@ public function mostrar(Request $request)
 
     return Inertia::render('rutina/Mostrar', [
         'rutina' => $rutina,
+        'unidadPreferida' => $request->user()->configuracionRutina?->unidad_peso_preferida ?? 'kg',
+        'bloquesFase1' => (int) \App\Models\ParametroMotor::obtener('bloques_fase1', 6),
     ]);
 }
 

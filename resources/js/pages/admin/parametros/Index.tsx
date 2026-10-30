@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { usePuedeEditar } from '@/hooks/use-puede-editar';
 
 interface Parametro {
     id: number;
@@ -16,6 +17,8 @@ interface Props {
 }
 
 export default function Index({ independientes, rangoReps, acopladosBloqueo, acopladosAdvertencia }: Props) {
+    const puedeEditar = usePuedeEditar('parametros_auditoria');
+
     return (
         <>
             <Head title="Parámetros del motor" />
@@ -25,10 +28,18 @@ export default function Index({ independientes, rangoReps, acopladosBloqueo, aco
                     Editables según qué tan acoplado esté cada uno con otras reglas.
                 </p>
 
-                <SeccionIndependientes parametros={independientes} />
-                <SeccionRangoReps parametros={rangoReps} />
-                <SeccionAcopladaBloqueo parametros={acopladosBloqueo} />
-                <SeccionAcopladaAdvertencia parametros={acopladosAdvertencia} />
+                {!puedeEditar && (
+                    <p className="text-sm text-forja-warning border border-forja-warning/40 rounded p-2 mb-4">
+                        Solo lectura: no tenés permiso para modificar los parámetros.
+                    </p>
+                )}
+
+                <fieldset disabled={!puedeEditar} className="contents">
+                    <SeccionIndependientes parametros={independientes} />
+                    <SeccionRangoReps parametros={rangoReps} />
+                    <SeccionAcopladaBloqueo parametros={acopladosBloqueo} />
+                    <SeccionAcopladaAdvertencia parametros={acopladosAdvertencia} />
+                </fieldset>
             </div>
         </>
     );
@@ -240,7 +251,7 @@ function SeccionAcopladaAdvertencia({ parametros }: { parametros: Parametro[] })
                 <span className="text-xs bg-forja-warning/15 text-forja-warning px-2 py-0.5 rounded">Acoplado — advierte</span>
             </div>
             <p className="text-xs text-forja-muted mb-3">
-                El % también afecta cuándo se evalúa Fatiga en usuarios de 2–3 días/semana.
+                Este % define cuándo se sugiere una descarga por Sobrecarga. Si se baja, se sugerirá con más frecuencia y, mientras esté activa, se posponen las recomendaciones que piden subir carga en ese ejercicio.
             </p>
 
             {parametros.map((p) => (
@@ -274,7 +285,7 @@ function SeccionAcopladaAdvertencia({ parametros }: { parametros: Parametro[] })
 
             {mostrarAdvertencia && (
                 <div className="bg-forja-warning/10 border border-forja-warning rounded p-2 mt-2 text-xs text-forja-text">
-                    ⚠ Este cálculo también decide cuándo se evalúa Fatiga para usuarios de 2–3 días/semana.
+                     Un umbral más bajo hará que la Sobrecarga se sugiera con más frecuencia, y mientras esté activa se posponen Estancamiento y Progresión positiva de ese ejercicio.
                 </div>
             )}
         </div>
@@ -330,7 +341,7 @@ function SeccionRangoReps({ parametros }: { parametros: Parametro[] }) {
             </div>
 
             <div className="bg-forja-primary/10 border border-forja-primary/40 rounded p-3 mb-4 text-xs text-forja-text">
-                ⚠ <strong>Advertencia:</strong> estos valores definen el ciclo completo de progresión
+                 <strong>Advertencia:</strong> estos valores definen el ciclo completo de progresión
                 de cada objetivo. La base siempre debe ser menor que el tope. Cambiar estos números
                 mientras usuarios ya están en medio de su progresión puede dejarlos con un
                 objetivo fuera del nuevo rango — el sistema no corrige automáticamente ejercicios

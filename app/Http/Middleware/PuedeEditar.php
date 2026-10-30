@@ -17,6 +17,7 @@ class PuedeEditar
         'parametros' => 'parametros_auditoria',
         'auditoria' => 'parametros_auditoria',
         'roles' => 'roles',
+        'ejercicios' => 'catalogo',
     ];
 
     public function handle(Request $request, Closure $next): Response

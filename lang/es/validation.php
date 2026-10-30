@@ -1,0 +1,70 @@
+<?php
+
+return [
+    'accepted' => 'Debes aceptar :attribute.',
+    'array' => 'El campo :attribute debe ser una lista.',
+    'between' => [
+        'numeric' => 'El campo :attribute debe estar entre :min y :max.',
+        'string' => 'El campo :attribute debe tener entre :min y :max caracteres.',
+    ],
+    'boolean' => 'El campo :attribute debe ser verdadero o falso.',
+    'confirmed' => 'La confirmación de :attribute no coincide.',
+    'current_password' => 'La contraseña actual es incorrecta.',
+    'date' => 'El campo :attribute no es una fecha válida.',
+    'decimal' => 'El campo :attribute debe tener :decimal decimales.',
+    'email' => 'El campo :attribute debe ser un correo electrónico válido.',
+    'exists' => 'El valor seleccionado en :attribute no es válido.',
+    'gt' => [
+        'numeric' => 'El campo :attribute debe ser mayor que :value.',
+    ],
+    'gte' => [
+        'numeric' => 'El campo :attribute debe ser mayor o igual que :value.',
+    ],
+    'in' => 'El valor seleccionado en :attribute no es válido.',
+    'integer' => 'El campo :attribute debe ser un número entero.',
+    'max' => [
+        'numeric' => 'El campo :attribute no puede ser mayor que :max.',
+        'string' => 'El campo :attribute no puede tener más de :max caracteres.',
+        'array' => 'El campo :attribute no puede tener más de :max elementos.',
+    ],
+    'min' => [
+        'numeric' => 'El campo :attribute debe ser al menos :min.',
+        'string' => 'El campo :attribute debe tener al menos :min caracteres.',
+        'array' => 'El campo :attribute debe tener al menos :min elementos.',
+    ],
+    'not_in' => 'El valor seleccionado en :attribute no es válido.',
+    'numeric' => 'El campo :attribute debe ser un número.',
+    'password' => [
+        'letters' => 'La :attribute debe contener al menos una letra.',
+        'mixed' => 'La :attribute debe contener al menos una mayúscula y una minúscula.',
+        'numbers' => 'La :attribute debe contener al menos un número.',
+        'symbols' => 'La :attribute debe contener al menos un símbolo.',
+    ],
+    'regex' => 'El formato de :attribute no es válido.',
+    'required' => 'El campo :attribute es obligatorio.',
+    'same' => 'Los campos :attribute y :other deben coincidir.',
+    'string' => 'El campo :attribute debe ser texto.',
+    'unique' => 'Ya existe un registro con ese :attribute.',
+
+    'custom' => [],
+
+    'attributes' => [
+        'nombre' => 'nombre',
+        'name' => 'nombre',
+        'email' => 'correo electrónico',
+        'password' => 'contraseña',
+        'grupo_muscular' => 'grupo muscular',
+        'patron_movimiento_id' => 'patrón de movimiento',
+        'tipo_equipo_id' => 'equipo',
+        'musculo_principal_id' => 'músculo principal',
+        'requiere_peso' => 'peso externo',
+        'tamano' => 'tamaño',
+        'complejidad' => 'complejidad',
+        'objetivo' => 'objetivo',
+        'nivel_experiencia' => 'nivel de experiencia',
+        'frecuencia_semanal' => 'frecuencia semanal',
+        'unidad_peso_preferida' => 'unidad de peso',
+        'valor' => 'valor',
+        'permisos' => 'permisos',
+    ],
+];

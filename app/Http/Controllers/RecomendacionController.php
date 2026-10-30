@@ -12,6 +12,11 @@ class RecomendacionController extends Controller
 
     public function aplicar(Request $request, Recomendacion $recomendacion)
     {
+        abort_unless((int) $recomendacion->ejercicioRutina->diaRutina->rutina->user_id === (int) $request->user()->id, 403);
+        if ($recomendacion->estado !== 'pendiente') {
+            return back()->withErrors(['recomendacion' => 'Esta recomendación ya fue resuelta.']);
+        }
+
         if ($recomendacion->regla !== 'sobrecarga') {
             return back(); // las otras 3 ya se aplicaron solas, no hay nada que hacer acá
         }
@@ -28,6 +33,11 @@ class RecomendacionController extends Controller
 
     public function posponer(Request $request, Recomendacion $recomendacion)
     {
+        abort_unless((int) $recomendacion->ejercicioRutina->diaRutina->rutina->user_id === (int) $request->user()->id, 403);
+        if ($recomendacion->estado !== 'pendiente') {
+            return back()->withErrors(['recomendacion' => 'Esta recomendación ya fue resuelta.']);
+        }
+
         $recomendacion->update(['estado' => 'pospuesta']);
 
         return back()->with('success', 'Recomendación pospuesta.');

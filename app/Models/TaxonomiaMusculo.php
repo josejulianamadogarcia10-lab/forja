@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class TaxonomiaMusculo extends Model
 {
-    protected $fillable = ['nombre', 'tamano'];
+    protected $fillable = ['nombre', 'tamano', 'grupo_muscular'];
 
     public function ejercicios()
     {

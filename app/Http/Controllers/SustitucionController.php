@@ -10,8 +10,10 @@ use Inertia\Inertia;
 class SustitucionController extends Controller
 {
     public function opciones(EjercicioRutina $ejercicioRutina)
-    {
-        $ejercicioRutina->load('ejercicio');
+{
+    abort_unless((int) $ejercicioRutina->diaRutina->rutina->user_id === (int) auth()->id(), 403);
+
+    $ejercicioRutina->load('ejercicio');
 
         $alternativas = Ejercicio::where('grupo_muscular', $ejercicioRutina->ejercicio->grupo_muscular)
             ->where('id', '!=', $ejercicioRutina->ejercicio_id)
@@ -24,8 +26,10 @@ class SustitucionController extends Controller
     }
 
     public function sustituir(Request $request, EjercicioRutina $ejercicioRutina)
-    {
-        $validated = $request->validate([
+{
+    abort_unless((int) $ejercicioRutina->diaRutina->rutina->user_id === (int) auth()->id(), 403);
+
+    $validated = $request->validate([
             'nuevo_ejercicio_id' => 'required|exists:ejercicios,id',
         ]);
 

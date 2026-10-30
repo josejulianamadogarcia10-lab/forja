@@ -1,5 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
+import { etiquetaComplejidad, etiquetaTamano } from '@/lib/etiquetas';
 
 interface Opcion {
     id: number;
@@ -12,6 +13,7 @@ interface TipoEquipoOpcion extends Opcion {
 
 interface MusculoOpcion extends Opcion {
     tamano: string;
+    grupo_muscular: string | null;
 }
 
 interface Props {
@@ -23,17 +25,19 @@ interface Props {
 export default function Create({ patronesMovimiento, tiposEquipo, musculos }: Props) {
     const { data, setData, post, processing, errors } = useForm({
         nombre: '',
-        grupo_muscular: '',
         patron_movimiento_id: '',
         tipo_equipo_id: '',
         musculo_principal_id: '',
+        requiere_peso: true as boolean,
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        post('/ejercicios');
+        post('/admin/ejercicios');
     };
 
+    const musculoElegido = musculos.find((m) => m.id === Number(data.musculo_principal_id));
+    const grupoPreview = musculoElegido?.grupo_muscular ?? '';
     const tamanoPreview = musculos.find((m) => m.id === Number(data.musculo_principal_id))?.tamano ?? '';
     const complejidadPreview = tiposEquipo.find((t) => t.id === Number(data.tipo_equipo_id))?.complejidad ?? '';
 
@@ -58,17 +62,6 @@ export default function Create({ patronesMovimiento, tiposEquipo, musculos }: Pr
                     </div>
 
                     <div>
-                        <label className="block mb-1 text-forja-text">Grupo muscular</label>
-                        <input
-                            type="text"
-                            value={data.grupo_muscular}
-                            onChange={(e) => setData('grupo_muscular', e.target.value)}
-                            className={inputClase}
-                        />
-                        {errors.grupo_muscular && <p className="text-forja-danger text-sm">{errors.grupo_muscular}</p>}
-                    </div>
-
-                    <div>
                         <label className="block mb-1 text-forja-text">Patrón de movimiento</label>
                         <select
                             value={data.patron_movimiento_id}
@@ -80,6 +73,7 @@ export default function Create({ patronesMovimiento, tiposEquipo, musculos }: Pr
                                 <option key={p.id} value={p.id}>{p.nombre}</option>
                             ))}
                         </select>
+                        {errors.patron_movimiento_id && <p className="text-forja-danger text-sm">{errors.patron_movimiento_id}</p>}
                     </div>
 
                     <div>
@@ -94,9 +88,10 @@ export default function Create({ patronesMovimiento, tiposEquipo, musculos }: Pr
                                 <option key={t.id} value={t.id}>{t.nombre}</option>
                             ))}
                         </select>
+                        {errors.tipo_equipo_id && <p className="text-forja-danger text-sm">{errors.tipo_equipo_id}</p>}
                         {complejidadPreview && (
                             <p className="text-sm text-forja-muted mt-1">
-                                Complejidad autocompletada: <strong className="text-forja-text">{complejidadPreview}</strong>
+                                Complejidad autocompletada: <strong className="text-forja-text">{etiquetaComplejidad[complejidadPreview] ?? complejidadPreview}</strong>
                             </p>
                         )}
                     </div>
@@ -113,11 +108,36 @@ export default function Create({ patronesMovimiento, tiposEquipo, musculos }: Pr
                                 <option key={m.id} value={m.id}>{m.nombre}</option>
                             ))}
                         </select>
+                        {errors.musculo_principal_id && <p className="text-forja-danger text-sm">{errors.musculo_principal_id}</p>}
                         {tamanoPreview && (
                             <p className="text-sm text-forja-muted mt-1">
-                                Tamaño autocompletado: <strong className="text-forja-text">{tamanoPreview}</strong>
+                                Tamaño autocompletado: <strong className="text-forja-text">{etiquetaTamano[tamanoPreview] ?? tamanoPreview}</strong>
                             </p>
                         )}
+                        {grupoPreview && (
+                            <p className="text-sm text-forja-muted mt-1">
+                                Grupo muscular autocompletado: <strong className="text-forja-text">{grupoPreview}</strong>
+                            </p>
+                        )}
+                        {musculoElegido && !grupoPreview && (
+                            <p className="text-sm text-forja-warning mt-1">
+                                Este músculo no tiene grupo muscular asignado. Asígnalo en la Taxonomía de músculos.
+                            </p>
+                        )}
+                    </div>
+
+                    <div>
+                        <label className="flex items-center gap-2 text-forja-text">
+                            <input
+                                type="checkbox"
+                                checked={data.requiere_peso}
+                                onChange={(e) => setData('requiere_peso', e.target.checked)}
+                            />
+                            Se entrena con peso externo
+                        </label>
+                        <p className="text-sm text-forja-muted mt-1">
+                            Desmarcalo en ejercicios de peso corporal: el sistema no pedirá ni sugerirá peso.
+                        </p>
                     </div>
 
                     <div className="flex gap-2">
@@ -129,7 +149,7 @@ export default function Create({ patronesMovimiento, tiposEquipo, musculos }: Pr
                             Guardar ejercicio
                         </button>
                         <Link
-                            href="/ejercicios"
+                           href="/admin/ejercicios"
                             className="border border-forja-muted text-forja-text px-4 py-2 rounded hover:bg-forja-card"
                         >
                             Cancelar

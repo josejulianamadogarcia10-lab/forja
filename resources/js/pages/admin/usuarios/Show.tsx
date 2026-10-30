@@ -1,4 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import { ConfirmarAccion } from '@/components/confirmar-accion';
+import { usePuedeEditar } from '@/hooks/use-puede-editar';
 
 interface Alerta {
     regla: string;
@@ -23,12 +26,13 @@ interface Props {
 
 export default function Show({ usuario, alertasActivas }: Props) {
     const { auth } = usePage<{ auth: { user: { id: number } } }>().props;
+    const puedeEditar = usePuedeEditar('usuarios');
     const esMiPropiaCuenta = auth.user.id === usuario.id;
 
+    const [confirmandoSuspension, setConfirmandoSuspension] = useState(false);
+
     const suspender = () => {
-        if (confirm(`¿Suspender la cuenta de ${usuario.name}?`)) {
-            router.post(`/admin/usuarios/${usuario.id}/suspender`);
-        }
+        router.post(`/admin/usuarios/${usuario.id}/suspender`, {}, { onFinish: () => setConfirmandoSuspension(false) });
     };
 
     const habilitar = () => {
@@ -96,7 +100,7 @@ export default function Show({ usuario, alertasActivas }: Props) {
                 )}
 
             
-                {!esMiPropiaCuenta && (
+                {puedeEditar && !esMiPropiaCuenta && (
                     usuario.suspendido ? (
                         <button
                             onClick={habilitar}
@@ -106,12 +110,23 @@ export default function Show({ usuario, alertasActivas }: Props) {
                         </button>
                     ) : (
                         <button
-                            onClick={suspender}
+                            onClick={() => setConfirmandoSuspension(true)}
                             className="bg-forja-danger/15 border border-forja-danger text-forja-danger px-4 py-2 rounded text-sm hover:bg-forja-danger/25"
                         >
                             Suspender cuenta
                         </button>
                     )
+                )}
+
+                {confirmandoSuspension && (
+                    <ConfirmarAccion
+                        titulo="¿Suspender cuenta?"
+                        mensaje={`${usuario.name} no podrá iniciar sesión y perderá su sesión abierta. Sus datos no se eliminan y puedes habilitar la cuenta cuando quieras.`}
+                        textoConfirmar="Sí, suspender"
+                        peligro
+                        onConfirmar={suspender}
+                        onCancelar={() => setConfirmandoSuspension(false)}
+                    />
                 )}
             </div>
         </>

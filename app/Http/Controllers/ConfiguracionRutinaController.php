@@ -12,9 +12,11 @@ class ConfiguracionRutinaController extends Controller
 {
     public function __construct(private GeneradorRutinaService $generador) {}
 
-    public function create()
+    public function create(Request $request)
     {
-        return Inertia::render('rutina/Configurar');
+        return Inertia::render('rutina/Configurar', [
+            'tieneRutinaActiva' => $request->user()->rutinaActiva()->exists(),
+        ]);
     }
 
     public function store(Request $request)
@@ -29,6 +31,14 @@ class ConfiguracionRutinaController extends Controller
         if ($validated['nivel_experiencia'] === 'principiante' && $validated['objetivo'] === 'fuerza') {
             return back()->withErrors([
                 'objetivo' => 'El objetivo Fuerza no está disponible para nivel Principiante.',
+            ]);
+        }
+
+        // Generar una rutina nueva reemplaza la activa: se pierde el avance de
+        // bloque y los pesos de la rutina actual (el historial se conserva).
+        if ($request->user()->rutinaActiva()->exists() && !$request->boolean('confirmar_reemplazo')) {
+            return back()->withErrors([
+                'confirmar_reemplazo' => 'Confirmá que querés reemplazar tu rutina actual.',
             ]);
         }
 

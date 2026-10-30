@@ -11,6 +11,7 @@ class ReubicacionController extends Controller
 {
     public function opciones(EjercicioRutina $ejercicioRutina)
     {
+        abort_unless((int) $ejercicioRutina->diaRutina->rutina->user_id === (int) auth()->id(), 403);
         $ejercicioRutina->load(['ejercicio', 'diaRutina.rutina']);
 
         $otrosDias = DiaRutina::where('rutina_id', $ejercicioRutina->diaRutina->rutina_id)
@@ -26,6 +27,7 @@ class ReubicacionController extends Controller
 
     public function reubicar(Request $request, EjercicioRutina $ejercicioRutina)
     {
+        abort_unless((int) $ejercicioRutina->diaRutina->rutina->user_id === (int) auth()->id(), 403);
         $validated = $request->validate([
             'nuevo_dia_rutina_id' => 'required|exists:dias_rutina,id',
         ]);

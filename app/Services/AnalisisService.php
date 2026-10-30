@@ -136,16 +136,20 @@ class AnalisisService
             return;
         }
 
+        $cambio = $this->progresion->reducirVolumen($ejercicioRutina, 0.15);
+
+        $accion = $cambio !== null
+            ? "redujimos la carga de este ejercicio por una sesión ({$cambio})"
+            : "este ejercicio ya está en su carga mínima, así que priorizá tu descanso y recuperación";
+
         Recomendacion::create([
             'ejercicio_rutina_id' => $ejercicioRutina->id,
             'regla' => 'fatiga',
             'estado' => 'aplicada',
             'bloque_generada' => $bloqueActual,
             'aplicada_hasta_bloque' => $bloqueActual + 1,
-            'explicacion' => "Tu esfuerzo percibido en esta sesión fue " . round($rpePromedio, 1) . ", por encima del umbral saludable para este objetivo — redujimos el volumen 15% en este ejercicio.",
+            'explicacion' => "Tu esfuerzo percibido en esta sesión fue " . round($rpePromedio, 1) . ", por encima del umbral saludable para este objetivo — {$accion}.",
         ]);
-
-        $this->progresion->reducirVolumen($ejercicioRutina, 0.15);
     }
 
    private function evaluarSobrecarga(EjercicioRutina $ejercicioRutina, int $bloqueActual, ?float $exceso): void

@@ -17,8 +17,11 @@ class UsuarioController extends Controller
         ->where('rol', '!=', 'administrador_global')
         ->where('es_sub_administrador', false)
         ->when($busqueda, function ($q) use ($busqueda) {
-            $q->where('name', 'like', "%{$busqueda}%")
-                ->orWhere('email', 'like', "%{$busqueda}%");
+            // Agrupado: sin esto el OR anulaba los filtros de rol y sub-admin.
+            $q->where(function ($q2) use ($busqueda) {
+                $q2->where('name', 'like', "%{$busqueda}%")
+                    ->orWhere('email', 'like', "%{$busqueda}%");
+            });
         })
         ->get()
         ->map(function ($user) {
@@ -80,7 +83,12 @@ public function suspender(Request $request, User $user)
         return back()->withErrors(['suspender' => 'No podés suspender o bloquear tu propia cuenta.']);
     }
 
-    $user->update(['suspendido' => true]);
+    if ($user->rol === 'administrador_global') {
+        return back()->withErrors(['suspender' => 'No se puede suspender a un administrador global.']);
+    }
+
+    $user->forceFill(['suspendido' => true])->save();
+    \App\Models\HistorialCambio::registrar('Suspendió cuenta de usuario', $user->email);
 
     return back()->with('success', 'Cuenta suspendida temporalmente.');
 }
@@ -107,7 +115,8 @@ public function suspender(Request $request, User $user)
 
     public function habilitar(User $user)
 {
-    $user->update(['suspendido' => false]);
+    $user->forceFill(['suspendido' => false])->save();
+    \App\Models\HistorialCambio::registrar('Habilitó cuenta de usuario', $user->email);
 
     return back()->with('success', 'Cuenta habilitada.');
 }
